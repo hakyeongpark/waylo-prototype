@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Waylo · prototype</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap">
+<style>
+  :root { --lemon: #EFF653; --bar: 56px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #0c0c0f; overflow: hidden; font-family: Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; color: #fff; }
+  body.nobar { --bar: 0px; }
+  #viewport { position: fixed; inset: 0 0 var(--bar) 0; display: flex; align-items: center; justify-content: center; }
+  #stage { position: relative; width: 1920px; height: 1080px; flex: none; transform-origin: center center; overflow: hidden; background: #000; }
+  .abs { position: absolute; }
+  .fade { transition: opacity 1.2s ease; }
+  .off { opacity: 0 !important; pointer-events: none; }
+  .num { font-family: "Instrument Sans", Pretendard, sans-serif; letter-spacing: -0.03em; }
+
+  /* ---------- glass ---------- */
+  #glass, #tabletWrap { position: absolute; inset: 0; transition: opacity .7s ease; }
+  #glass video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s ease, filter .9s ease, transform .9s ease; }
+  #glass video.on { opacity: 1; }
+  #glass video.blur { filter: blur(40px) brightness(.82) saturate(.9); transform: scale(1.1); }
+  #shadeTop, #shadeBot { inset: 0; width: 1920px; height: 1080px; }
+  #shadeTop { clip-path: inset(0 0 420px 0); }
+  #shadeBot { clip-path: inset(660px 0 0 0); }
+  #light { right: 0; top: 0; width: 360px; height: 1080px; background: linear-gradient(to right, rgba(240,245,84,0), rgba(240,245,84,.45)); transition: opacity .8s ease; }
+  .sh { text-shadow: 0 2px 10px rgba(0,0,0,.45); }
+  #hud { inset: 0; }
+  #hRoute { left: 56px; top: 54px; font-size: 24px; font-weight: 500; line-height: 32px; letter-spacing: -0.015em; }
+  #hDist { left: 56px; top: 85px; font-size: 20px; font-weight: 500; line-height: 27px; letter-spacing: -0.015em; color: rgba(255,255,255,.8); font-variant-numeric: tabular-nums; }
+  #hLine { left: 56px; top: 122px; width: 132px; height: 2px; background: rgba(255,255,255,.4); box-shadow: 0 2px 10px rgba(0,0,0,.45); }
+  #hProg { left: 56px; top: 121.5px; width: 0; height: 3px; background: var(--lemon); border-radius: 2px; }
+  #hBpm { left: 56px; top: 168px; font-size: 64px; line-height: 67px; font-variant-numeric: tabular-nums; }
+  #hState { left: 60px; top: 246px; font-size: 20px; font-weight: 500; line-height: 27px; color: rgba(255,255,255,.85); }
+  #counter { right: 56px; top: 48px; height: 84px; display: flex; align-items: center; padding: 0 28px 0 22px; }
+  #counter img { width: 128px; height: 128px; margin: -40px -48px -40px -40px; transition: opacity 1.2s ease; }
+  #counter img.hid { display: none; }
+  #counter img.pop { opacity: 0; }
+  #cNum { font-size: 28px; line-height: 32px; margin-left: 46px; min-width: 17px; }
+  #route { left: 16px; top: 280px; width: 412px; height: 300px; }
+  #card { left: 50%; top: 818px; height: 124px; transform: translateX(-50%); padding: 0 62px; border-radius: 40px; background: rgba(255,255,255,.2); border: 1.5px solid rgba(255,255,255,.55); -webkit-backdrop-filter: blur(28px); backdrop-filter: blur(28px); box-shadow: 0 12px 32px rgba(0,0,0,.18); text-align: center; white-space: nowrap; transition: opacity 1s ease; }
+  #card .l1 { margin-top: 26px; font-size: 20px; font-weight: 500; line-height: 27px; color: rgba(255,255,255,.85); text-shadow: 0 2px 12px rgba(0,0,0,.35); }
+  #card .l2 { margin-top: 4px; font-size: 32px; font-weight: 600; line-height: 43px; letter-spacing: -0.015em; text-shadow: 0 2px 12px rgba(0,0,0,.35); }
+  #card.low { translate: 0 54px; }
+  #card.rising { transition: opacity 1.5s ease, translate 1.8s cubic-bezier(.2,.7,.2,1); }
+  #card.single { top: 928px; height: 92px; padding: 0 73px; }
+  #card.single .l1 { display: none; }
+  #card.single .l2 { margin-top: 25px; }
+  #aiorb { left: 894px; top: 917px; width: 157px; height: 157px; }
+  #aiorb { animation: orbTurn 9s linear infinite; transition: opacity .9s ease, translate 1s cubic-bezier(.2,.7,.2,1); }
+  #aiorb.off { translate: 0 90px; }
+  #aiorb.talk { animation: orbTurn 9s linear infinite, orbBreath 2.6s ease-in-out infinite; }
+  @keyframes orbTurn { to { rotate: 360deg; } }
+  @keyframes orbBreath { 0%,100% { scale: 1; } 50% { scale: 1.12; } }
+  #spot { left: 1040px; top: 380px; width: 120px; height: 120px; border: 2px solid rgba(255,255,255,.9); border-radius: 50%; }
+  #spot::after { content: ""; position: absolute; left: 48px; top: 48px; width: 20px; height: 20px; border-radius: 50%; background: var(--lemon); box-shadow: 0 0 20px rgba(239,246,83,.9); animation: pulse 1.6s ease-in-out infinite; }
+  #spotLabel, #pastLabel { font-size: 24px; font-weight: 500; line-height: 32px; transform: translateX(-50%); }
+  #spotLabel { left: 1100px; top: 531px; }
+  #past { left: 994px; top: 334px; width: 212px; height: 212px; }
+  #pastLabel { left: 1100px; top: 531px; }
+  #ring1 { left: 1620px; top: 570px; width: 360px; height: 360px; border-radius: 50%; border: 3px solid rgba(255,255,255,.95); transform: translate(-50%,-50%); opacity: 0; transition: opacity .7s ease; }
+  #ring1.show { opacity: 1; }
+  #ring2 { left: 1416px; top: 366px; width: 408px; height: 408px; opacity: 0; transition: opacity .5s ease; }
+  #ring2.show { opacity: 1; transition: opacity .2s ease; }
+  #ring2 circle { stroke-dashoffset: 100; transition: stroke-dashoffset 0s .5s; }
+  #ring2.show circle { stroke-dashoffset: 0; transition: stroke-dashoffset 1.5s cubic-bezier(.45,0,.2,1); }
+  #bead { left: 1490px; top: 410px; width: 380px; height: 380px; transform: scale(1.04); opacity: 0; transition: transform 1s ease, opacity .9s ease; }
+  #bead.show { opacity: 1; transform: scale(1); }
+  #bead.fly { opacity: 0; transform: translate(78px,-510px) scale(.16); transition: transform .8s cubic-bezier(.5,0,.2,1), opacity .25s ease .6s; }
+  #flash { inset: 0; background: radial-gradient(circle at 1680px 600px, rgba(255,255,255,.75), rgba(255,255,255,0) 420px); opacity: 0; }
+  #flash.go { animation: flash .7s ease-out; }
+  #tapMark { left: 50%; bottom: 150px; transform: translateX(-50%); font-size: 18px; font-weight: 500; padding: 10px 22px; border-radius: 999px; background: rgba(0,0,0,.35); opacity: 0; }
+  #tapMark.go { animation: tapMark 1s ease-out; }
+  #end { inset: 0; }
+  #eDate { left: 0; right: 0; top: 137px; text-align: center; font-size: 88px; line-height: 92px; text-shadow: 0 2px 12px rgba(0,0,0,.35); }
+  #eSub { left: 0; right: 0; top: 253px; text-align: center; font-size: 36px; font-weight: 500; line-height: 49px; letter-spacing: -0.015em; text-shadow: 0 2px 12px rgba(0,0,0,.35); }
+  #end img.eo { position: absolute; transform: scale(0); opacity: 0; transition: transform .6s cubic-bezier(.2,1.5,.4,1), opacity .3s ease; }
+  #end.show img.eo { transform: scale(1); opacity: 1; }
+  #eSum { left: 520px; top: 650px; width: 880px; height: 212px; opacity: 0; transition: opacity .6s ease 1s; }
+  #end.show #eSum { opacity: .8; }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.35); } }
+  @keyframes flash { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes tapMark { 0% { opacity: 0; transform: translateX(-50%) scale(.9); } 20% { opacity: 1; transform: translateX(-50%) scale(1.05); } 35% { transform: translateX(-50%) scale(.97); } 50% { transform: translateX(-50%) scale(1.05); } 100% { opacity: 0; transform: translateX(-50%) scale(1); } }
+
+  /* ---------- tablet ---------- */
+  #tabletWrap { display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 40%, #1b1c22, #0c0c0f 70%); }
+  #tablet { position: relative; width: 1194px; height: 834px; transform: scale(1.18); border-radius: 26px; overflow: hidden; box-shadow: 0 0 0 10px #17181c, 0 0 0 12px #2c2e35, 0 40px 90px rgba(0,0,0,.6); background: #f3f4f7; }
+  #tablet .scr { position: absolute; inset: 0; opacity: 0; transition: opacity .55s ease; pointer-events: none; color: #17181c; }
+  #tablet .scr.on { opacity: 1; }
+  #tablet .scr > img.bg { position: absolute; left: 0; top: 0; width: 1194px; height: 834px; }
+  #s3 { clip-path: inset(0 0 109px 0); }            /* 아래 구슬 타임라인은 상세 화면 것을 그대로 쓴다 */
+  .tx { position: absolute; white-space: nowrap; letter-spacing: -0.015em; font-weight: 500; }
+  .t16 { font-size: 16px; line-height: 24px; } .t14 { font-size: 14px; line-height: 21px; }
+  .cK { color: #111214; } .cG { color: #8e9097; }
+  #chips { position: absolute; left: 72px; top: 129px; display: flex; gap: 8px; }
+  #chips span { background: #f2f2f5; border-radius: 5px; padding: 6px 12px; font-size: 14px; line-height: 21px; font-weight: 500; letter-spacing: -0.015em; color: #55575e; }
+  /* 시나리오 2 */
+  #mCard { position: absolute; left: 214px; top: 372px; width: 463px; height: 340px; transition: opacity .45s ease, translate .45s cubic-bezier(.2,.7,.2,1); }
+  #mCard.off { translate: 0 10px; }
+  .sclip { position: absolute; width: 560px; height: 536px; border-radius: 24px; overflow: hidden; background: #888; }
+  .sclip video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .sclip .pbtn { position: absolute; left: 248px; top: 236px; width: 64px; height: 64px; border-radius: 50%; background: rgba(255,255,255,.7); backdrop-filter: blur(8px); transition: opacity .35s ease; }
+  .sclip .pbtn::after { content: ""; position: absolute; left: 25px; top: 21px; border-left: 18px solid #111214; border-top: 11px solid transparent; border-bottom: 11px solid transparent; }
+  .sclip .cap { position: absolute; left: 16px; top: 484px; width: 62px; height: 36px; border-radius: 18px; background: rgba(17,18,20,.5); color: #fff; font-size: 16px; line-height: 36px; text-align: center; font-weight: 500; transition: opacity .35s ease; }
+  .sclip.playing .pbtn, .sclip.playing .cap { opacity: 0; }
+  /* 홈: 구슬과 숫자를 따로 얹어서 움직인다 */
+  .hb { position: absolute; transition: translate .75s cubic-bezier(.3,1.4,.5,1), scale .75s cubic-bezier(.3,1.4,.5,1), opacity .35s ease; animation: bob var(--fd) ease-in-out var(--fdl) infinite; }
+  @keyframes bob { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(var(--fx), var(--fa)); } }   /* 다 나온 뒤에도 둥실둥실 */
+  #m1 { transform-origin: 328px 578px; transition: opacity .4s ease, transform .65s cubic-bezier(.2,.8,.2,1); }
+  #m1.small { transform: scale(.05); }
+  #m2 { transform-origin: 999px 589px; transition: opacity .5s ease .1s, transform .6s cubic-bezier(.5,0,.2,1); }
+  #m2.shrink { transform: scale(.2); }
+  .hb.in { translate: var(--dx) var(--dy); scale: .2; opacity: 0; }
+  .hc { position: absolute; left: 397px; top: 214px; width: 400px; height: 400px; transition: opacity .6s ease; }
+  #arrTxt { position: absolute; left: 457px; top: 274px; width: 280px; height: 280px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 36px; line-height: 1.35; font-weight: 600; letter-spacing: -0.015em; transition: opacity .4s ease; }
+  #homeTxt { position: absolute; left: 457px; top: 274px; width: 280px; height: 280px; text-align: center; transition: opacity .6s ease; }
+  #homeTxt .lbl { position: absolute; left: 0; right: 0; top: 41px; font-size: 14px; line-height: 21px; font-weight: 500; letter-spacing: -0.015em; color: #aeaeb2; }
+  #hTime { position: absolute; left: 0; right: 0; top: 64px; font-size: 30px; line-height: 33px; color: #aeaeb2; }
+  #hMom { position: absolute; left: 0; right: 0; top: 101px; font-size: 56px; line-height: 64.4px; letter-spacing: -0.05em; }
+  .stat { position: absolute; font-size: 40px; line-height: 49px; }
+  #sH.noanim *, #sH.noanim { transition: none !important; }
+  /* 시나리오 3: 상태 클래스(x-time, x-elem, x-peek, x-open, x-list, x-det, x-sent)만 바꾸면 CSS 전환이 이어 준다 */
+  #x > *, #xA > img, #xDet > img, #xCard > img { position: absolute; }
+  #x .full { left: 0; top: 0; width: 1194px; height: 834px; }
+  #xA { inset: 0; transition: opacity .5s ease, transform .65s cubic-bezier(.2,.8,.2,1), filter .5s ease; }
+  #xTime { opacity: 0; transition: opacity .55s ease; }
+  #x.x-time #xTime { opacity: 1; }
+  #x.x-peek #xA, #x.x-open #xA { transform: scale(.96); filter: blur(16px); }
+  #x.x-list #xA, #x.x-det #xA, #x.x-sent #xA { opacity: 0; transform: translateX(-36px); }
+  #xPeekBg { opacity: 0; transform: scale(1.04); transition: opacity .4s ease, transform .6s cubic-bezier(.2,.8,.2,1); }
+  #x.x-peek #xPeekBg, #x.x-open #xPeekBg { opacity: 1; transform: none; }
+  #xOrb { left: 395.4px; top: 211.4px; width: 491.5px; height: 463.5px; transform-origin: 201.6px 173.6px; transform: translate(19px,-85px) scale(.47); opacity: 0;
+          transition: transform .5s cubic-bezier(.4,0,.2,1), opacity .2s ease .3s; }
+  #x.x-peek #xOrb { transform: none; opacity: 1; transition: transform .75s cubic-bezier(.25,1.2,.35,1), opacity .15s ease; }      /* 누른 구슬이 가운데로 커진다 */
+  #x.x-open #xOrb { transform: translate(245px,11px) scale(2); opacity: 0; transition: transform .75s cubic-bezier(.3,0,.1,1), opacity .4s ease .15s; }   /* 구슬이 사진 자리로 번진다 */
+  #xOpen { inset: 0; opacity: 0; clip-path: circle(140px at 597px 385px); transition: clip-path .55s cubic-bezier(.4,0,.2,1), opacity .3s ease .25s; }
+  #x.x-open #xOpen { opacity: 1; clip-path: circle(1250px at 842px 396px); transition: clip-path .95s cubic-bezier(.3,0,.1,1), opacity .2s ease; }
+  #xList { opacity: 0; transform: translateX(36px); transform-origin: 237px 516px; transition: opacity .5s ease, transform .65s cubic-bezier(.2,.8,.2,1); }
+  #x.x-list #xList { opacity: 1; transform: none; }
+  #x.x-det #xList, #x.x-sent #xList { opacity: 0; transform: none; transition: opacity .4s ease; }
+  /* 흰 카드가 목록 카드 자리에서 상세 지도 카드 크기로 자라고, 그 위로 상세 내용이 떠오른다 */
+  #xMorph { left: 72px; top: 321px; width: 331px; height: 390px; border-radius: 25px; background: #fff; box-shadow: 0 12px 34px rgba(20,24,40,.07); opacity: 0;
+            transition: top .5s cubic-bezier(.4,0,.2,1), width .5s cubic-bezier(.4,0,.2,1), height .5s cubic-bezier(.4,0,.2,1), opacity .25s ease .3s; }
+  #x.x-det #xMorph, #x.x-sent #xMorph { top: 144px; width: 670px; height: 605px; opacity: 1;
+            transition: top .6s cubic-bezier(.2,.85,.25,1), width .6s cubic-bezier(.2,.85,.25,1), height .6s cubic-bezier(.2,.85,.25,1), opacity .12s ease; }
+  #xDet { inset: 0; opacity: 0; transition: opacity .2s ease, filter .5s ease; }
+  #x.x-det #xDet, #x.x-sent #xDet { opacity: 1; transition: opacity .4s ease .12s, filter .5s ease; }
+  #xDetL { clip-path: inset(0 434px 0 0); }
+  #xDetR { position: absolute; inset: 0; clip-path: inset(0 0 0 760px); transform: translateX(28px); transition: transform .4s ease; }
+  #xDetR img { position: absolute; }
+  #x.x-det #xDetR, #x.x-sent #xDetR { transform: none; transition: transform .65s cubic-bezier(.2,.8,.2,1) .1s; }
+  #x.x-sent #xDet { filter: blur(12px); }
+  #xDet2 { clip-path: inset(150px 0 170px 770px); opacity: 0; transition: opacity .35s ease; }
+  #x.x-g #xDet2 { opacity: 1; }
+  #xDim { inset: 0; background: rgba(238,240,245,.5); opacity: 0; transition: opacity .5s ease; }
+  #x.x-sent #xDim { opacity: 1; }
+  #xCard { left: 212px; top: 159px; width: 771px; height: 522px; border-radius: 44px; background: #fff; box-shadow: 0 30px 80px rgba(20,24,40,.18);
+           opacity: 0; transform: scale(.25); transform-origin: 743px 552px; transition: transform .4s cubic-bezier(.4,0,.2,1), opacity .25s ease; }
+  #x.x-sent #xCard { opacity: 1; transform: none; transition: transform .6s cubic-bezier(.2,1.1,.3,1), opacity .25s ease; }
+  #xS { left: 293px; top: 146px; width: 152px; height: 157px; opacity: 0; }
+  #xBadge { left: 401px; top: 240px; width: 77px; height: 77px; opacity: 0; }
+  #xTxt { left: 245px; top: 356px; width: 282px; height: 64px; opacity: 0; }
+  #xClose { left: 688px; top: 31px; width: 52px; height: 52px; }
+  #x.x-sent #xBadge { animation: xBadge 1.9s .3s both; }       /* 크게 있다가 작아지면서 제자리로 */
+  #x.x-sent #xS { animation: xS .75s cubic-bezier(.3,0,.2,1) 1.35s both; }
+  #x.x-sent #xTxt { animation: xUp .6s ease 1.9s both; }
+  @keyframes xBadge { 0% { opacity: 0; transform: translate(-54px,-55px) scale(1.7); animation-timing-function: cubic-bezier(.2,1.3,.4,1); }
+                      22% { opacity: 1; transform: translate(-54px,-55px) scale(2.48); } 55% { opacity: 1; transform: translate(-54px,-55px) scale(2.48); animation-timing-function: cubic-bezier(.5,0,.15,1); }
+                      100% { opacity: 1; transform: none; } }
+  @keyframes xS { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+  @keyframes xUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .hot { position: absolute; cursor: pointer; border-radius: 50%; display: none; }
+  .hot.on { display: block; }
+  body.hints .hot.on::after { content: ""; position: absolute; inset: -6px; border-radius: inherit; border: 2px solid rgba(180,190,20,.55); animation: hint 1.8s ease-out infinite; }
+  @keyframes hint { 0% { opacity: .9; transform: scale(.96); } 100% { opacity: 0; transform: scale(1.12); } }
+  #clip { position: absolute; left: 562px; top: 128px; width: 560px; height: 536px; border-radius: 24px; overflow: hidden; opacity: 0; transition: opacity .4s ease; pointer-events: none; }
+  #clip.on { opacity: 1; }
+  #clip video { position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: 86% 55%; transform: scale(2.1); transform-origin: 86% 55%; }
+
+  /* ---------- controls ---------- */
+  #bar { position: fixed; left: 0; right: 0; bottom: 0; height: var(--bar); display: flex; align-items: center; gap: 12px; padding: 0 18px; background: #15161a; border-top: 1px solid #26272d; font-size: 14px; overflow: hidden; }
+  body.nobar #bar { display: none; }
+  #bar button { font: inherit; color: #fff; background: #26272d; border: 1px solid #3a3b43; border-radius: 999px; padding: 8px 16px; cursor: pointer; white-space: nowrap; }
+  #bar button:hover { background: #32333b; }
+  #bar button#bTap { background: var(--lemon); border-color: var(--lemon); color: #1a1a1c; font-weight: 600; }
+  #bar button#bTap:disabled { opacity: .3; cursor: default; }
+  #stepLabel { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #c9cad2; }
+  #stepLabel b { color: #fff; font-weight: 600; margin-right: 8px; }
+  #keys { color: #777983; white-space: nowrap; }
+</style>
+</head>
+<body class="hints">
+<div id="viewport">
+  <div id="stage">
+
+    <div id="glass">
+      <video id="v0" src="assets/cut0.mp4" muted playsinline preload="auto"></video>
+      <video id="v1" src="assets/cut1.mp4" muted playsinline preload="auto"></video>
+      <video id="v2" src="assets/cut2.mp4" muted playsinline preload="auto"></video>
+      <video id="v3" src="assets/cut_bridge.mp4" muted playsinline preload="auto"></video>
+      <video id="v4" src="assets/cut_after.mp4" muted playsinline preload="auto"></video>
+      <img id="shadeTop" class="abs" src="assets/shade.png" alt=""><img id="shadeBot" class="abs fade off" src="assets/shade.png" alt="">
+      <div id="light" class="abs off"></div>
+      <div id="flash" class="abs"></div>
+
+      <div id="hud" class="abs fade">
+        <div id="hRoute" class="abs sh">망원 강변길</div>
+        <div id="hDist" class="abs sh">0.0 / 5.2km · 0:00</div>
+        <div id="hLine" class="abs"></div><div id="hProg" class="abs"></div>
+        <div id="hBpm" class="abs num sh">96</div>
+        <div id="hState" class="abs sh">bpm · 여유</div>
+        <div id="counter" class="abs">
+          <img id="o1" class="hid" src="assets/c_sky.png" alt=""><img id="o2" class="hid" src="assets/c_dande.png" alt=""><img id="o3" class="hid" src="assets/c_field.png" alt=""><img id="o4" class="hid" src="assets/c_flower.png" alt="">
+          <div id="cNum" class="num sh">0</div>
+        </div>
+      </div>
+
+      <img id="route" class="abs fade" src="assets/route.png" alt="">
+      <div id="spot" class="abs fade off"></div><div id="spotLabel" class="abs sh fade off">200m</div>
+      <img id="past" class="abs fade off" src="assets/past.png" alt=""><div id="pastLabel" class="abs sh fade off">10.15</div>
+      <div id="ring1" class="abs"></div>
+      <svg id="ring2" class="abs" viewBox="0 0 408 408"><circle cx="204" cy="204" r="200" fill="none" stroke="#EFF653" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="100" transform="rotate(-90 204 204)"/></svg>
+      <img id="bead" class="abs" src="assets/bead.png" alt="">
+
+      <div id="end" class="abs fade off">
+        <div id="eDate" class="abs num">11.29</div>
+        <div id="eSub" class="abs">오늘, 7개의 순간을 담았어요</div>
+        <img class="eo" src="assets/e_sky.png" style="left:386px;top:382px;width:188px;transition-delay:.15s" alt="">
+        <img class="eo" src="assets/e_dande.png" style="left:550px;top:452px;width:188px;transition-delay:.27s" alt="">
+        <img class="eo" src="assets/e_field.png" style="left:727px;top:418px;width:188px;transition-delay:.39s" alt="">
+        <img class="eo" src="assets/e_flower.png" style="left:858px;top:352px;width:216px;transition-delay:.51s" alt="">
+        <img class="eo" src="assets/e_dog.png" style="left:1036px;top:470px;width:188px;transition-delay:.63s" alt="">
+        <img class="eo" src="assets/e_sunset.png" style="left:1202px;top:392px;width:188px;transition-delay:.75s" alt="">
+        <img class="eo" src="assets/e_forest.png" style="left:1348px;top:444px;width:188px;transition-delay:.87s" alt="">
+        <img id="eSum" class="abs" src="assets/summary.png" alt="">
+      </div>
+
+      <div id="card" class="abs"><div class="l1"></div><div class="l2"></div></div>
+      <img id="aiorb" class="abs fade" src="assets/aiorb.png" alt="">
+      <div id="tapMark" class="abs">손목 밴드 · 톡톡</div>
+    </div>
+
+    <div id="tabletWrap" class="off">
+      <div id="tablet">
+        <div class="scr" id="sH">
+          <img class="bg" src="assets/t_home_bg.png" alt="">
+          <div id="hbeads"></div>
+          <img class="hc" src="assets/hc_home.png" alt="">
+          <img class="hc" id="hcA" src="assets/hc_arrive.png" alt="">
+          <div id="arrTxt">오늘의 러닝이<br>도착했어요</div>
+          <div id="homeTxt"><div class="lbl">러닝 시간</div><div class="num" id="hTime">48:02</div><div class="num" id="hMom">Moment<br><span id="hMomN">07</span></div></div>
+          <div class="stat num" id="stDist" style="left:72px;top:337px">5.2</div>
+          <div class="stat num" id="stBpm" style="left:72px;top:431px">142</div>
+          <div class="stat num" id="stCad" style="right:72px;top:337px">160</div>
+          <div class="stat num" id="stMom" style="right:72px;top:431px">7</div>
+        </div>
+        <div class="scr" id="s2"><img class="bg" src="assets/t_detail2.png" alt=""></div>
+        <div class="scr" id="s3"><img class="bg" src="assets/t_open2.png" alt="">
+          <div class="sclip" id="cD" data-t0="0.9" data-rate="0.5" data-dur="3000" style="left:562px;top:128px"><video src="assets/cut2.mp4" muted playsinline preload="auto" style="object-position:86% 55%;transform:scale(2.1);transform-origin:86% 55%"></video><div class="pbtn"></div><div class="cap">0:08</div></div></div>
+        <div class="scr" id="m0"><img class="bg" src="assets/m_map.png" alt=""><img id="mCard" class="off" src="assets/m_card.png" alt=""></div>
+        <div class="scr" id="m1"><img class="bg" src="assets/m_modal.png" alt="">
+          <div class="sclip" id="cM" style="left:225px;top:229px"><video src="assets/dande.mp4" muted playsinline preload="auto"></video><div class="pbtn"></div><div class="cap">0:08</div></div></div>
+        <div class="scr" id="m2"><img class="bg" src="assets/m_run.png" alt="">
+          <div class="sclip" id="cR" style="left:562px;top:128px"><video src="assets/dande.mp4" muted playsinline preload="auto"></video><div class="pbtn"></div><div class="cap">0:08</div></div></div>
+        <div class="scr" id="m3"><img class="bg" src="assets/m_list.png" alt=""></div>
+        <div class="scr x-time" id="x">
+          <div id="xA"><img class="full" src="assets/a_elem.png" alt=""><img class="full" id="xTime" src="assets/a_time.png" alt=""></div>
+          <img class="full" id="xPeekBg" src="assets/a_peek_bg.png" alt="">
+          <img id="xOrb" src="assets/a_orb.png" alt="">
+          <div id="xOpen"><img class="full" style="position:absolute" src="assets/t_open2.png" alt="">
+            <div class="sclip" id="cX" data-t0="0.9" data-rate="0.5" data-dur="3000" style="left:562px;top:128px"><video src="assets/cut2.mp4" muted playsinline preload="auto" style="object-position:86% 55%;transform:scale(2.1);transform-origin:86% 55%"></video><div class="pbtn"></div><div class="cap">0:08</div></div></div>
+          <img class="full" id="xList" src="assets/n_list.png" alt="">
+          <div id="xMorph"></div>
+          <div id="xDet"><img class="full" id="xDetL" src="assets/n_detail.png" alt=""><div id="xDetR"><img class="full" src="assets/n_detail.png" alt=""><img class="full" id="xDet2" src="assets/n_detail2.png" alt=""></div></div>
+          <div id="xDim"></div>
+          <div id="xCard"><img id="xClose" src="assets/md_close.png" alt=""><img id="xS" src="assets/ic_s.png" alt=""><img id="xBadge" src="assets/ic_badge.png" alt=""><img id="xTxt" src="assets/md_text.png" alt=""></div>
+        </div>
+        <div id="clip"><video id="vc" src="assets/cut2.mp4" muted playsinline preload="auto"></video></div>
+        <div class="hot" data-scr="0" data-go="7" data-anim="1"  style="left:457px;top:274px;width:280px;height:280px"></div>
+        <div class="hot" data-scr="1" data-go="9"  style="left:457px;top:274px;width:280px;height:280px"></div>
+        <div class="hot" data-scr="2" data-go="8"  style="left:72px;top:48px;width:52px;height:52px"></div>
+        <div class="hot" data-scr="2" data-go="10" style="left:984px;top:262px;width:52px;height:52px"></div>
+        <div class="hot" data-scr="2" data-go="10" style="left:736px;top:743px;width:58px;height:58px"></div>
+        <div class="hot" data-scr="3" data-go="9"  style="left:72px;top:48px;width:52px;height:52px"></div>
+        <div class="hot" data-scr="3" data-play="cD" style="left:810px;top:364px;width:64px;height:64px"></div>
+        <div class="hot" data-scr="4" data-go="12" style="left:296px;top:280px;width:68px;height:134px;border-radius:34px"></div>
+        <div class="hot" data-scr="4.5" data-go="13" data-anim="1" style="left:302px;top:552px;width:52px;height:52px"></div>
+        <div class="hot" data-scr="4.5" data-go="13" data-anim="1" style="left:540px;top:458px;width:52px;height:52px"></div>
+        <div class="hot" data-scr="4" data-go="15" style="left:393px;top:747px;width:60px;height:52px;border-radius:26px"></div>
+        <div class="hot" data-scr="4.5" data-go="15" style="left:393px;top:747px;width:60px;height:52px;border-radius:26px"></div>
+        <div class="hot" data-scr="5" data-go="12" data-anim="1" style="left:1083px;top:82px;width:52px;height:52px"></div>
+        <div class="hot" data-scr="5" data-play="cM" style="left:473px;top:465px;width:64px;height:64px"></div>
+        <div class="hot" data-scr="5" data-go="14" style="left:810px;top:719px;width:311px;height:52px;border-radius:26px"></div>
+        <div class="hot" data-scr="6" data-go="15" data-anim="1" style="left:72px;top:48px;width:52px;height:52px"></div>
+        <div class="hot" data-scr="6" data-go="13" style="left:132px;top:48px;width:52px;height:52px"></div>
+        <div class="hot" data-scr="6" data-play="cR" style="left:810px;top:364px;width:64px;height:64px"></div>
+        <div class="hot" data-scr="7" data-go="14" style="left:876px;top:491px;width:246px;height:196px;border-radius:24px"></div>
+        <div class="hot" data-scr="7" data-go="11" style="left:535px;top:747px;width:60px;height:52px;border-radius:26px"></div>
+        <div class="hot" data-scr="8" data-go="17" style="left:1066px;top:68px;width:52px;height:44px;border-radius:22px"></div>
+        <div class="hot" data-scr="9" data-go="16" style="left:1010px;top:68px;width:52px;height:44px;border-radius:22px"></div>
+        <div class="hot" data-scr="9" data-go="18" style="left:550px;top:234px;width:132px;height:132px"></div>
+        <div class="hot" data-scr="9" data-go="21" style="left:654px;top:747px;width:60px;height:52px;border-radius:26px"></div>
+        <div class="hot" data-scr="10" data-go="19" style="left:457px;top:245px;width:280px;height:280px"></div>
+        <div class="hot" data-scr="11" data-go="20" style="left:72px;top:48px;width:52px;height:52px"></div>
+        <div class="hot" data-scr="11" data-play="cX" style="left:810px;top:364px;width:64px;height:64px"></div>
+        <div class="hot" data-scr="12" data-go="22" style="left:72px;top:321px;width:331px;height:390px;border-radius:25px"></div>
+        <div class="hot" data-scr="12" data-go="20" style="left:513px;top:747px;width:60px;height:52px;border-radius:26px"></div>
+        <div class="hot" data-scr="13" data-go="21" style="left:72px;top:56px;width:52px;height:52px"></div>
+        <div class="hot" data-scr="13" data-go="23" style="left:972px;top:167px;width:134px;height:42px;border-radius:10px"></div>
+        <div class="hot" data-scr="13" data-go="24" style="left:788px;top:683px;width:334px;height:56px;border-radius:28px"></div>
+        <div class="hot" data-scr="14" data-go="21" style="left:72px;top:56px;width:52px;height:52px"></div>
+        <div class="hot" data-scr="14" data-go="22" style="left:788px;top:167px;width:172px;height:42px;border-radius:10px"></div>
+        <div class="hot" data-scr="14" data-go="24" style="left:788px;top:683px;width:334px;height:56px;border-radius:28px"></div>
+        <div class="hot" data-scr="15" data-go="22" style="left:900px;top:190px;width:52px;height:52px"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="bar">
+  <button id="bPrev">◀ 이전</button>
+  <button id="bNext">다음 ▶</button>
+  <button id="bTap" disabled>손목 밴드 톡톡</button>
+  <button id="bS1">시나리오 1</button>
+  <button id="bS2">시나리오 2</button>
+  <button id="bS3">시나리오 3</button>
+  <div id="stepLabel"></div>
+  <div id="keys">→/Space 다음 · ← 이전 · T 톡톡 · 1·2·3 시나리오 · R 처음 · G 누를 곳 표시 · H 막대 숨김</div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const V = [$('v0'), $('v1'), $('v2'), $('v3'), $('v4')];   // v4 = 구슬을 담은 뒤 조금 더 달리는 컷 (파일이 없으면 건너뛴다)   // v3 = 돌담으로 다가가는 사이 컷
+const CARDS = [
+  null,
+  ['오늘은 망원 강변길로 가요 · 5.2km', '2.6km 언덕 끝에 들꽃이 남아 있어요'],
+  ['곧 언덕 끝 돌담이에요', '지난번 들꽃을 담은 자리예요'],
+  ['10월 15일에 여기서 민들레를 담았어요', '오늘은 무엇이 피어 있을까요?'],
+  ['바라보는 장면을 담고 있어요', '그대로 달리면 돼요'],
+  ['꽃 · 오늘 4번째 구슬', '바위 틈에 핀 데이지를 담았어요'],
+  [null, '서연님, 태블릿에서 오늘의 구슬을 다시 볼 수 있어요'],
+];
+/* 각 단계의 "끝 상태". 뒤로 가면 이 상태를 그대로 보여 준다. */
+const S = [
+  { name: '글라스 · 출발 전',            v: 0, t: 0,    dist: 0,   sec: 0,    bpm: 96,  st: '여유', n: 0, card: 1, route: 1 },
+  { name: '글라스 · 달리는 중',          v: 0, t: 'end', dist: 1.6, sec: 890,  bpm: 138, st: '몰입', n: 2 },
+  { name: '글라스 · 발견 안내 (200m 앞)', v: 1, t: 'end', dist: 2.4, sec: 1480, bpm: 150, st: '부담', n: 3, card: 2, spot: 1 },
+  { name: '글라스 · 같은 자리의 기억 (톡톡을 기다림)', v: 2, t: 0.3, dist: 2.6, sec: 1550, bpm: 152, st: '부담', n: 3, light: 1, wait: 1 },
+  { name: '글라스 · 밴드 톡톡 → 구슬로 담김', v: 2, t: 'end', dist: 2.6, sec: 1570, bpm: 148, st: '회복', n: 4, card: 5 },
+  { name: '글라스 · 러닝 끝',            v: 2, t: 'end', blur: 1, end: 1, card: 6, hud: 0 },
+  { name: '태블릿 · 오늘의 러닝 도착',     tab: 0 },
+  { name: '태블릿 · 홈',                 tab: 1 },
+  { name: '태블릿 · 홈',                 tab: 1 },
+  { name: '태블릿 · 러닝 상세',           tab: 2 },
+  { name: '태블릿 · 순간 펼침 (재생 버튼)', tab: 3 },
+  /* 시나리오 2 */
+  { name: '태블릿 · 나의 지도',                       tab: 4 },
+  { name: '태블릿 · 망원 언덕 끝 돌담 (4번 지나갔어요)', tab: 4, card: 1 },
+  { name: '태블릿 · 10월 15일의 장면 (재생 버튼)',      tab: 5 },
+  { name: '태블릿 · 그날의 러닝 (10월 15일)',           tab: 6 },
+  { name: '태블릿 · 나의 러닝 목록',                   tab: 7 },
+  /* 시나리오 3 */
+  { name: '태블릿 · 아카이브 (시간별)',                 tab: 8 },
+  { name: '태블릿 · 아카이브 (요소별)',                 tab: 9 },
+  { name: '태블릿 · 구슬 미리 보기 (데이지꽃)',          tab: 10 },
+  { name: '태블릿 · 순간 펼침 (재생 버튼)',             tab: 11 },
+  { name: '태블릿 · 아카이브로 돌아옴 → 새 길 찾기 탭',   tab: 9 },
+  { name: '태블릿 · 새 길 찾기',                       tab: 12 },
+  { name: '태블릿 · 성미산 둘레 꽃길 (담을 수 있는 순간)', tab: 13 },
+  { name: '태블릿 · 성미산 둘레 꽃길 (예상 고비구간)',    tab: 14 },
+  { name: '태블릿 · 글라스로 길을 보냄',                tab: 15 },
+];
+const ORD = { 1: [0,1,2,3,4,5,6,7,9,10], 2: [11,12,13,14,15], 3: [16,17,18,19,20,21,22,23,24] };
+let ORDER = ORD[1];      // 다음/이전이 밟는 순서 (8은 뒤로가기용 홈)
+let cur = 0, busy = false, timers = [], raf = 0;
+
+const fmt = s => { s = Math.round(s); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); };
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+function stopAll() { timers.forEach(clearTimeout); timers = []; cancelAnimationFrame(raf); V.forEach(v => v.pause()); $('vc').pause(); busy = false; }
+function setHud(dist, sec, bpm, st) {
+  $('hDist').textContent = dist.toFixed(1) + ' / 5.2km · ' + fmt(sec);
+  $('hProg').style.width = (132 * dist / 5.2) + 'px';
+  $('hBpm').textContent = Math.round(bpm);
+  $('hState').textContent = 'bpm · ' + st;
+}
+function setCount(n, pop) {
+  for (let i = 1; i <= 4; i++) {
+    const o = $('o' + i), was = o.classList.contains('hid');
+    o.classList.toggle('hid', i > n);
+    if (pop && was && i <= n) { o.classList.add('pop'); requestAnimationFrame(() => requestAnimationFrame(() => o.classList.remove('pop'))); }
+  }
+  $('cNum').textContent = n;
+}
+let cardTimer = 0;
+/* AI 한마디: 오브가 아래에서 올라온 다음 말이 뜬다. 말이 없으면 오브와 아래 그늘도 사라진다 */
+function setCard(i) {
+  const c = $('card'), d = CARDS[i], orb = $('aiorb'), bot = $('shadeBot');
+  clearTimeout(cardTimer);
+  const put = () => {
+    c.classList.toggle('single', !d[0]);
+    c.querySelector('.l1').textContent = d[0] || '';
+    c.querySelector('.l2').textContent = d[1];
+    c.classList.remove('off');
+  };
+  c.classList.add('off'); orb.classList.remove('talk');
+  if (i !== 6) c.classList.remove('rising', 'low');
+  if (!d) { cardTimer = setTimeout(() => { orb.classList.add('off'); bot.classList.add('off'); }, 350); return; }
+  bot.classList.remove('off');
+  if (i === 6) { orb.classList.add('off'); c.classList.remove('rising'); c.classList.add('low');      // 위쪽이 다 뜬 뒤 아래에서 천천히 올라온다
+    cardTimer = setTimeout(() => { c.classList.add('rising'); put(); requestAnimationFrame(() => c.classList.remove('low')); }, 400); return; }   // 끝 화면은 카드만
+  const wasUp = !orb.classList.contains('off');
+  orb.classList.remove('off');
+  cardTimer = setTimeout(() => { put(); orb.classList.add('talk'); }, wasUp ? 600 : 900);
+}
+function showVideo(i) { V.forEach((v, k) => v.classList.toggle('on', k === i)); }
+function seek(v, t) { try { v.currentTime = t === 'end' ? Math.max(0, (v.duration || 5.04) - 0.05) : t; } catch (e) {} }
+const tog = (id, on) => $(id).classList.toggle('off', !on);
+
+/* 정지 상태로 그리기 */
+function apply(i) {
+  const s = S[i];
+  $('glass').classList.toggle('off', s.tab !== undefined);
+  $('tabletWrap').classList.toggle('off', s.tab === undefined);
+  if (s.tab !== undefined) { setTab(s.tab, s.card); return; }
+  showVideo(s.v); seek(V[s.v], s.t);
+  V.forEach(v => v.classList.toggle('blur', !!s.blur));
+  tog('hud', s.hud !== 0);
+  if (s.hud !== 0) { setHud(s.dist, s.sec, s.bpm, s.st); setCount(s.n); }
+  setCard(s.card || 0);
+  tog('route', s.route); tog('spot', s.spot); tog('spotLabel', s.spot);
+  tog('light', s.light); tog('past', s.past); tog('pastLabel', s.past);
+  $('ring1').classList.remove('show'); $('ring2').classList.remove('show');
+  $('bead').className = 'abs';
+  tog('end', s.end); $('end').classList.toggle('show', !!s.end);
+}
+function setTab(k, card) {
+  $('sH').classList.toggle('on', k <= 1);
+  $('s2').classList.toggle('on', k === 2 || k === 3);   // 펼침 화면 아래에 깔려서 구슬 타임라인이 같은 자리에 남는다
+  $('s3').classList.toggle('on', k === 3);
+  for (let j = 0; j < 4; j++) $('m' + j).classList.toggle('on', k === 4 + j);
+  $('mCard').classList.toggle('off', !card);
+  ['cM', 'cR', 'cD', 'cX'].forEach(id => { const c = $(id), v = c.querySelector('video'); v.pause(); try { v.currentTime = +c.dataset.t0 || 0; } catch (e) {} c.classList.remove('playing'); });
+  setHots(k === 4 && card ? 4.5 : k);
+  $('clip').classList.remove('on'); $('vc').pause();
+  if (k <= 1) setHome(k === 1);
+  if (k >= 8) setX(k); else $('x').classList.remove('on');
+}
+const XS = { 8: 'x-time', 9: 'x-elem', 10: 'x-peek', 11: 'x-open', 12: 'x-list', 13: 'x-det', 14: 'x-det', 15: 'x-sent' };
+function setX(k) { const x = $('x'), g = k === 14 || (k === 15 && x.classList.contains('x-g')); x.className = 'scr on ' + XS[k] + (g ? ' x-g' : ''); }
+const setHots = k => document.querySelectorAll('.hot').forEach(h => h.classList.toggle('on', +h.dataset.scr === k));
+
+/* 홈 구슬: Figma 홈뷰(213:3966)의 위치 그대로 */
+const HB = [[537,188,99],[671,262,86],[788,538,86],[295,375,86],[390,581,86],[702,384,128],[611,511,96],[470,511,90],[412,292,83],[329,456,93],[822,354,93],[671,588,93],[781,251,93],[412,375,93],[397,198,93]];
+const POP = [5,0,9,6,12,3,7,1,13,10,8,4,14,11,2];      // 튀어나오는 순서
+const CX = 597, CY = 414;
+const HIDE = [2, 3];                                  // 뺀 구슬: 사진 2개(흰 동물, 빨간 꽃)
+const SRC = { 12: 13 };                               // 오른쪽 위 노란 구슬 자리에는 고비(검정) 구슬을 둔다
+HB.forEach(([x, y, w], i) => { const im = new Image(); im.src = 'assets/hb' + (SRC[i] ?? i) + '.png'; im.className = 'hb'; im.id = 'hb' + i;
+  im.style.cssText = `${HIDE.includes(i) ? 'display:none;' : ''}left:${x-40}px;top:${y-40}px;width:${w+80}px;--dx:${CX-x-w/2}px;--dy:${CY-y-w/2}px;--fd:${(3.4+(i*0.53)%1.9).toFixed(2)}s;--fdl:-${(i*0.83).toFixed(2)}s;--fa:${-(5+(i*3)%5)}px;--fx:${((i*7)%5)-2}px`; $('hbeads').appendChild(im); });
+const STATS = [['stDist', 5.2, v => v.toFixed(1)], ['stBpm', 142, Math.round], ['stCad', 160, Math.round], ['stMom', 7, Math.round],
+               ['hTime', 2882, fmt], ['hMomN', 7, v => String(Math.round(v)).padStart(2, '0')]];
+let homeTok = 0;
+function homeParts(home) {
+  for (let i = 0; i < HB.length; i++) $('hb' + i).classList.toggle('in', !home);
+  $('hcA').classList.toggle('off', home); $('arrTxt').classList.toggle('off', home); $('homeTxt').classList.toggle('off', !home);
+}
+/* 정지 상태 (도착 / 홈) */
+function setHome(home) {
+  homeTok++; const h = $('sH'); h.classList.add('noanim');
+  for (let i = 0; i < HB.length; i++) $('hb' + i).style.transitionDelay = '';
+  homeParts(home);
+  STATS.forEach(([id, to, f]) => { $(id).textContent = (home || id[0] === 'h') ? f(to) : '-'; });
+  void h.offsetWidth; h.classList.remove('noanim');
+}
+/* 도착 → 홈: 구슬이 가운데 뒤에서 하나씩 나오고 숫자가 올라가며 채워진다 */
+function homeIn() {
+  const tok = ++homeTok;
+  $('arrTxt').classList.add('off'); $('hcA').classList.add('off');
+  later(() => {
+    POP.forEach((b, k) => { const e = $('hb' + b); e.style.transitionDelay = (k * 85) + 'ms'; e.classList.remove('in'); });
+    $('homeTxt').classList.remove('off');
+    const t0 = performance.now(), D = 1900;
+    const step = () => {
+      if (tok !== homeTok) return;
+      const p = Math.min(1, (performance.now() - t0) / D), e = 1 - Math.pow(1 - p, 3);
+      STATS.forEach(([id, to, f]) => { $(id).textContent = f(to * e); });
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }, 450);
+}
+
+/* 모든 컷은 같은 속도로 흐른다 */
+const RATE = 0.75;
+function runCut(vi, from, to, marks, done) {
+  const v = V[vi]; showVideo(vi); seek(v, 0); v.playbackRate = RATE; v.play().catch(() => {});
+  const fired = new Set(), t0 = performance.now();
+  const tick = () => {
+    const noVideo = v.error || !v.duration;          // 영상이 안 열리면 타이머로 대신 진행
+    const endT = (v.duration || 5.04) - (marks.slow ? 0.5 : 0.05);
+    const p = Math.min(1, noVideo ? (performance.now() - t0) / 6700 : v.currentTime / endT);
+    if (marks.slow && !noVideo) { const left = v.duration - v.currentTime; v.playbackRate = RATE * Math.min(1, Math.max(0.25, left / marks.slow)); }   // 끝으로 갈수록 서서히 느려진다
+    const st = p < (marks.stAt || 0.5) ? from.st : to.st;
+    setHud(from.dist + (to.dist - from.dist) * p, from.sec + (to.sec - from.sec) * p, from.bpm + (to.bpm - from.bpm) * p, st);
+    (marks.ui || []).forEach(([at, fn], k) => { if (p >= at && !fired.has(k)) { fired.add(k); fn(); } });
+    if (p >= 1 || v.ended) { setHud(to.dist, to.sec, to.bpm, to.st); done(); return; }
+    raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+}
+
+/* 앞으로 갈 때의 움직임. 1 → 2 → 3은 멈추지 않고 이어서 흐른다 */
+const HOLD = 0.3;            // 톡톡이 없으면 데이지가 지나가기 전에 여기서 기다린다
+const FWD = {
+  1() { busy = true; setCard(0); tog('route', 0);
+        runCut(0, S[0], S[1], { stAt: .35 }, () => go(2, true)); },
+  2() { busy = true; setCount(2, true);
+        runCut(1, S[1], S[2], { stAt: .6, ui: [[.5, () => { tog('spot', 1); tog('spotLabel', 1); setCard(2); }]] }, () => go(3, true)); },
+  3() { busy = true; setCount(3, true);
+        const mid = { dist: 2.6, sec: 1550, bpm: 152, st: '부담' };
+        runCut(3, S[2], mid, { stAt: 0, ui: [[.6, () => {            // 돌담이 가까워졌을 때 지난 구슬과 말이 바뀐다
+          tog('spot', 0); tog('spotLabel', 0); tog('light', 1); setCard(3); }]] }, () => {
+          const v = V[2]; showVideo(2); seek(v, 0); v.playbackRate = RATE; v.play().catch(() => {});
+          tog('past', 0); tog('pastLabel', 0);                    // 담기 직전에는 지난 구슬을 치운다
+          later(() => { if (cur === 3) setCard(0); }, 1000);       // 말은 데이지가 보이면 곧 물러난다
+          busy = false; update();
+          const hold = () => { if (cur !== 3) return; if (v.currentTime >= HOLD) { v.pause(); return; } later(hold, 50); };
+          later(hold, 100);
+        }); },
+  4() { busy = true; const v = V[2];
+        $('tapMark').classList.remove('go'); void $('tapMark').offsetWidth; $('tapMark').classList.add('go');
+        tog('past', 0); tog('pastLabel', 0); setCard(4);
+        $('ring1').classList.add('show');                         // 흰 원이 잡히고
+        later(() => $('ring2').classList.add('show'), 600);       // 노란 원이 한 바퀴 그려진 다음
+        setHud(2.6, 1560, 152, '부담');
+        v.playbackRate = RATE; v.play().catch(() => {});
+        later(() => {                                             // 구슬이 나타난다
+          $('ring1').classList.remove('show'); $('ring2').classList.remove('show');
+          $('bead').classList.add('show'); setCard(5); setHud(2.6, 1570, 148, '회복');
+        }, 2300);
+        later(() => { $('bead').classList.add('fly'); tog('light', 0); }, 4900);
+        later(() => { setCount(4, true); busy = false; update(); }, 5700);
+        later(() => setCard(0), 5900);
+        later(() => {                                             // 조금 더 달린 다음 러닝이 끝난다
+          if (!V[4].duration) { go(5, true); return; }          // cut_after.mp4가 아직 없으면 바로 끝 화면
+          setCount(7, true);
+          runCut(4, { dist: 2.6, sec: 1570, bpm: 148, st: '회복' }, { dist: 5.2, sec: 2882, bpm: 136, st: '여유' }, { stAt: .7, slow: 2.4 }, () => go(5, true));
+        }, 6400); },
+  15() { busy = true; $('glass').classList.add('off'); $('tabletWrap').classList.remove('off');      // 그날의 러닝이 목록의 10월 15일 카드로 접혀 들어간다
+        $('m2').classList.add('shrink'); setTab(7);
+        later(() => { $('m2').classList.remove('shrink'); busy = false; update(); }, 750); },
+  13() { busy = true; const m = $('m1');                    // 누른 구슬이 커지면서 모달이 펼쳐진다
+        m.style.transition = 'none'; m.classList.add('small'); void m.offsetWidth; m.style.transition = '';
+        setTab(5); m.classList.remove('small');
+        later(() => { busy = false; update(); }, 700); },
+  12() { const m = $('m1'); if (!m.classList.contains('on')) { apply(12); return; }   // 닫으면 다시 구슬 자리로 줄어든다
+        busy = true; m.classList.add('small'); setTab(4, 1);
+        later(() => { m.style.transition = 'none'; m.classList.remove('small'); void m.offsetWidth; m.style.transition = ''; busy = false; update(); }, 700); },
+  7() { busy = true; $('glass').classList.add('off'); $('tabletWrap').classList.remove('off');
+        if (!$('sH').classList.contains('on') || !$('hb0').classList.contains('in')) setTab(0);
+        setHots(-1); homeIn();
+        later(() => { setHots(1); busy = false; update(); }, 2600); },
+  5() { V.forEach(v => v.pause()); if (V[4].duration) showVideo(4); V.forEach(v => v.classList.add('blur')); tog('hud', 0); setCard(0);
+        $('bead').className = 'abs'; tog('end', 1);
+        requestAnimationFrame(() => requestAnimationFrame(() => $('end').classList.add('show')));
+        later(() => setCard(6), 1900); },
+};
+
+function go(i, animate) {
+  stopAll();
+  if (animate && FWD[i]) {
+    cur = i; FWD[i]();
+  } else { cur = i; apply(i); }
+  update();
+}
+function next() {
+  if (busy) return;
+  const k = ORDER.indexOf(cur === 8 ? 7 : cur);
+  if (k < ORDER.length - 1) go(ORDER[k + 1], true);
+}
+function prev() {
+  const k = ORDER.indexOf(cur === 8 ? 7 : cur);
+  if (k > 0) go(ORDER[k - 1], false);
+}
+function tap() { if (cur === 3 && !busy) { timers.forEach(clearTimeout); timers = []; cur = 4; FWD[4](); update(); } }
+function playClip() {
+  const v = $('vc'); $('clip').classList.add('on'); v.currentTime = 0.9; v.playbackRate = 0.5; v.play().catch(() => {});
+  later(() => { v.pause(); $('clip').classList.remove('on'); }, 3000);
+}
+function playS(id) {
+  const c = $(id), v = c.querySelector('video'), t0 = +c.dataset.t0 || 0;
+  const done = () => { v.pause(); c.classList.remove('playing'); v.currentTime = t0; };
+  c.classList.add('playing'); v.currentTime = t0; v.playbackRate = +c.dataset.rate || 0.87; v.play().catch(() => {});
+  v.onended = done; if (c.dataset.dur) later(done, +c.dataset.dur);
+}
+function setScenario(n) { ORDER = ORD[n]; go(ORDER[0], false); }
+function update() {
+  const k = ORDER.indexOf(cur === 8 ? 7 : cur);
+  $('stepLabel').innerHTML = '<b>' + (k + 1) + ' / ' + ORDER.length + '</b>' + S[cur].name;
+  $('bTap').disabled = !(cur === 3 && !busy);
+}
+
+$('bS1').onclick = () => setScenario(1); $('bS2').onclick = () => setScenario(2); $('bS3').onclick = () => setScenario(3);
+$('bNext').onclick = next; $('bPrev').onclick = prev; $('bTap').onclick = tap;
+document.querySelectorAll('.hot').forEach(h => h.onclick = () => { if (h.dataset.play === '1') playClip(); else if (h.dataset.play) playS(h.dataset.play); else go(+h.dataset.go, !!h.dataset.anim); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); }
+  else if (e.key === 'ArrowLeft') prev();
+  else if (e.key === 't' || e.key === 'T' || e.key === 'ㅅ') tap();
+  else if (e.key === 'r' || e.key === 'R' || e.key === 'ㄱ') go(ORDER[0], false);
+  else if (e.key === '1') setScenario(1);
+  else if (e.key === '2') setScenario(2);
+  else if (e.key === '3') setScenario(3);
+  else if (e.key === 'g' || e.key === 'G' || e.key === 'ㅎ') document.body.classList.toggle('hints');
+  else if (e.key === 'h' || e.key === 'H' || e.key === 'ㅗ') { document.body.classList.toggle('nobar'); fit(); }
+});
+function fit() {
+  const bar = document.body.classList.contains('nobar') ? 0 : 56;
+  const s = Math.min(innerWidth / 1920, (innerHeight - bar) / 1080);
+  $('stage').style.transform = 'scale(' + s + ')';
+}
+addEventListener('resize', fit); fit();
+V[0].addEventListener('loadeddata', () => { if (cur === 0) apply(0); });
+go(0, false);
+</script>
+</body>
+</html>
