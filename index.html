@@ -30,7 +30,8 @@
   .num { font-family: "Instrument Sans", Pretendard, sans-serif; letter-spacing: -0.03em; }
 
   /* ---------- glass ---------- */
-  #glass, #tabletWrap { position: absolute; inset: 0; transition: opacity .7s ease; }
+  #glass, #tabletWrap { position: absolute; inset: 0; transition: opacity .7s ease, visibility 0s; }
+  #glass.off, #tabletWrap.off { visibility: hidden; transition: opacity .7s ease, visibility 0s linear .7s; }      /* 안 보이는 쪽은 아예 그리지 않는다 */
   #glass video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s ease, filter .9s ease, transform .9s ease; }
   #glass video.on { opacity: 1; }
   #glass video.blur { filter: blur(40px) brightness(.82) saturate(.9); transform: scale(1.1); }
@@ -102,8 +103,8 @@
   /* ---------- tablet ---------- */
   #tabletWrap { display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 40%, #1b1c22, #0c0c0f 70%); }
   #tablet { position: relative; width: 1194px; height: 834px; transform: scale(1.18); border-radius: 26px; overflow: hidden; box-shadow: 0 0 0 10px #17181c, 0 0 0 12px #2c2e35, 0 40px 90px rgba(0,0,0,.6); background: #f3f4f7; }
-  #tablet .scr { position: absolute; inset: 0; opacity: 0; transition: opacity .55s ease; pointer-events: none; color: #17181c; }
-  #tablet .scr.on { opacity: 1; }
+  #tablet .scr { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .55s ease, visibility 0s linear .55s; pointer-events: none; color: #17181c; }
+  #tablet .scr.on { opacity: 1; visibility: visible; transition: opacity .55s ease, visibility 0s; }
   #tablet .scr > img.bg { position: absolute; left: 0; top: 0; width: 1194px; height: 834px; }
   #s3 { clip-path: inset(0 0 109px 0); }            /* 아래 구슬 타임라인은 상세 화면 것을 그대로 쓴다 */
   .tx { position: absolute; white-space: nowrap; letter-spacing: -0.015em; font-weight: 500; }
@@ -152,9 +153,11 @@
   @keyframes orbit { to { transform: rotate(360deg); } }
   @keyframes unspin { to { rotate: -360deg; } }                              /* 구슬 속 사진은 바로 선 채로 */
   @keyframes bob { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(var(--fx), var(--fa)); } }   /* 다 나온 뒤에도 둥실둥실 */
-  #m1 { transform-origin: 328px 578px; transition: opacity .4s ease, transform .65s cubic-bezier(.2,.8,.2,1); }
+  #tablet #m1 { transform-origin: 328px 578px; transition: opacity .4s ease, transform .65s cubic-bezier(.2,.8,.2,1), visibility 0s linear .65s; }
+  #tablet #m1.on { transition: opacity .4s ease, transform .65s cubic-bezier(.2,.8,.2,1), visibility 0s; }
   #m1.small { transform: scale(.05); }
-  #m2 { transform-origin: 999px 589px; transition: opacity .5s ease .1s, transform .6s cubic-bezier(.5,0,.2,1); }
+  #tablet #m2 { transform-origin: 999px 589px; transition: opacity .5s ease .1s, transform .6s cubic-bezier(.5,0,.2,1), visibility 0s linear .6s; }
+  #tablet #m2.on { transition: opacity .5s ease .1s, transform .6s cubic-bezier(.5,0,.2,1), visibility 0s; }
   #m2.shrink { transform: scale(.2); }
   .hb.in { translate: var(--dx) var(--dy); scale: .2; opacity: 0; }
   .hc { position: absolute; left: 397px; top: 214px; width: 400px; height: 400px; transition: opacity .6s ease; }
@@ -168,10 +171,10 @@
   /* 시나리오 3: 상태 클래스(x-time, x-elem, x-peek, x-open, x-list, x-det, x-sent)만 바꾸면 CSS 전환이 이어 준다 */
   #x > *, #xA > img, #xDet > img, #xCard > img { position: absolute; }
   #x .full { left: 0; top: 0; width: 1194px; height: 834px; }
-  #xA { inset: 0; transition: opacity .5s ease, transform .65s cubic-bezier(.2,.8,.2,1), filter .5s ease; }
+  #xA { inset: 0; transition: opacity .5s ease, transform .65s cubic-bezier(.2,.8,.2,1); }
   #xTime { opacity: 0; transition: opacity .55s ease; }
   #x.x-time #xTime { opacity: 1; }
-  #x.x-peek #xA, #x.x-open #xA { transform: scale(.96); filter: blur(16px); }
+  #x.x-peek #xA, #x.x-open #xA { transform: scale(.96); }
   #x.x-list #xA, #x.x-det #xA, #x.x-sent #xA { opacity: 0; transform: translateX(-36px); }
   #xPeekBg { opacity: 0; transition: opacity .4s ease; }      /* 같은 요소의 구슬 줄: 커진 구슬과 세로 가운데를 맞추고 양옆에 둘씩 */
   #x.x-peek #xPeekBg, #x.x-open #xPeekBg { opacity: 1; }
@@ -268,7 +271,7 @@
       <video id="v2" src="assets/cut2.mp4" muted playsinline preload="auto"></video>
       <video id="v3" src="assets/cut_bridge.mp4" muted playsinline preload="auto"></video>
       <video id="v4" src="assets/cut_after.mp4" muted playsinline preload="auto"></video>
-      <img id="shadeTop" class="abs" src="assets/shade.png" alt=""><img id="shadeBot" class="abs fade off" src="assets/shade.png" alt="">
+      <img id="shadeTop" class="abs" src="assets/shade.webp" alt=""><img id="shadeBot" class="abs fade off" src="assets/shade.webp" alt="">
       <div id="light" class="abs off"></div>
       <div id="flash" class="abs"></div>
 
@@ -279,29 +282,29 @@
         <div id="hBpm" class="abs num sh">96</div>
         <div id="hState" class="abs sh">bpm · 여유</div>
         <div id="counter" class="abs">
-          <img id="o1" class="hid" src="assets/e_sky.png" alt=""><img id="o2" class="hid" src="assets/e_dande.png" alt=""><img id="o3" class="hid" src="assets/e_field.png" alt=""><img id="o4" class="hid" src="assets/e_flower.png" alt=""><img id="o5" class="hid" src="assets/e_dog.png" alt=""><img id="o6" class="hid" src="assets/e_sunset.png" alt=""><img id="o7" class="hid" src="assets/e_forest.png" alt="">
+          <img id="o1" class="hid" src="assets/e_sky.webp" alt=""><img id="o2" class="hid" src="assets/e_dande.webp" alt=""><img id="o3" class="hid" src="assets/e_field.webp" alt=""><img id="o4" class="hid" src="assets/e_flower.webp" alt=""><img id="o5" class="hid" src="assets/e_dog.webp" alt=""><img id="o6" class="hid" src="assets/e_sunset.webp" alt=""><img id="o7" class="hid" src="assets/e_forest.webp" alt="">
           <div id="cNum" class="num sh">0</div>
         </div>
       </div>
 
       <img id="route" class="abs fade" src="assets/route.png" alt="">
       <div id="spot" class="abs fade off"></div><div id="spotLabel" class="abs sh fade off">200m</div>
-      <img id="past" class="abs fade off" src="assets/past.png" alt=""><div id="pastLabel" class="abs sh fade off">10.15</div>
+      <img id="past" class="abs fade off" src="assets/past.webp" alt=""><div id="pastLabel" class="abs sh fade off">10.15</div>
       <div id="ring1" class="abs"></div>
       <svg id="ring2" class="abs" viewBox="0 0 408 408"><circle cx="204" cy="204" r="200" fill="none" stroke="#EFF653" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="100" transform="rotate(-90 204 204)"/></svg>
-      <img id="bead" class="abs" src="assets/bead.png" alt="">
+      <img id="bead" class="abs" src="assets/bead.webp" alt="">
 
       <div id="end" class="abs fade off">
         <div id="eDate" class="abs num">11.29</div>
         <div id="eSub" class="abs">오늘, 7개의 순간을 담았어요</div>
-        <img class="eo" src="assets/e_sky.png" style="left:386px;top:382px;width:188px;transition-delay:.15s" alt="">
-        <img class="eo" src="assets/e_dande.png" style="left:550px;top:452px;width:188px;transition-delay:.27s" alt="">
-        <img class="eo" src="assets/e_field.png" style="left:727px;top:418px;width:188px;transition-delay:.39s" alt="">
-        <img class="eo" src="assets/e_flower.png" style="left:858px;top:352px;width:216px;transition-delay:.51s" alt="">
-        <img class="eo" src="assets/e_dog.png" style="left:1036px;top:470px;width:188px;transition-delay:.63s" alt="">
-        <img class="eo" src="assets/e_sunset.png" style="left:1202px;top:392px;width:188px;transition-delay:.75s" alt="">
-        <img class="eo" src="assets/e_forest.png" style="left:1348px;top:444px;width:188px;transition-delay:.87s" alt="">
-        <img id="eSum" class="abs" src="assets/summary.png" alt="">
+        <img class="eo" src="assets/e_sky.webp" style="left:386px;top:382px;width:188px;transition-delay:.15s" alt="">
+        <img class="eo" src="assets/e_dande.webp" style="left:550px;top:452px;width:188px;transition-delay:.27s" alt="">
+        <img class="eo" src="assets/e_field.webp" style="left:727px;top:418px;width:188px;transition-delay:.39s" alt="">
+        <img class="eo" src="assets/e_flower.webp" style="left:858px;top:352px;width:216px;transition-delay:.51s" alt="">
+        <img class="eo" src="assets/e_dog.webp" style="left:1036px;top:470px;width:188px;transition-delay:.63s" alt="">
+        <img class="eo" src="assets/e_sunset.webp" style="left:1202px;top:392px;width:188px;transition-delay:.75s" alt="">
+        <img class="eo" src="assets/e_forest.webp" style="left:1348px;top:444px;width:188px;transition-delay:.87s" alt="">
+        <img id="eSum" class="abs" src="assets/summary.webp" alt="">
       </div>
 
       <div id="card" class="abs"><div class="l1"></div><div class="l2"></div></div>
@@ -312,10 +315,10 @@
     <div id="tabletWrap" class="off">
       <div id="tablet">
         <div class="scr" id="sH">
-          <img class="bg" src="assets/t_home_bg.png" alt="">
+          <img class="bg" src="assets/t_home_bg.webp" alt="">
           <div id="hbeads"></div>
-          <img class="hc" src="assets/hc_home.png" alt="">
-          <img class="hc" id="hcA" src="assets/hc_arrive.png" alt="">
+          <img class="hc" src="assets/hc_home.webp" alt="">
+          <img class="hc" id="hcA" src="assets/hc_arrive.webp" alt="">
           <div id="arrTxt">오늘의 러닝이<br>도착했어요</div>
           <div id="homeTxt"><div class="lbl">러닝 시간</div><div class="num" id="hTime">48:02</div><div class="num" id="hMom">Moment<br><span id="hMomN">07</span></div></div>
           <div class="stat num" id="stDist" style="left:72px;top:337px">5.2</div>
@@ -323,33 +326,33 @@
           <div class="stat num" id="stCad" style="right:72px;top:337px">160</div>
           <div class="stat num" id="stMom" style="right:72px;top:431px">7</div>
         </div>
-        <div class="scr" id="s2"><img class="bg" src="assets/t_detail2.png" alt=""><img class="tb" id="tb0" src="assets/tb0.png" style="left:126px" alt=""><img class="tb" id="tb1" src="assets/tb1.png" style="left:292px" alt=""><img class="tb" id="tb2" src="assets/tb2.png" style="left:548px" alt=""></div>
-        <div class="scr" id="s3"><img class="bg" src="assets/t_open_blank.png" alt="">
+        <div class="scr" id="s2"><img class="bg" src="assets/t_detail2.webp" alt=""><img class="tb" id="tb0" src="assets/tb0.png" style="left:126px" alt=""><img class="tb" id="tb1" src="assets/tb1.png" style="left:292px" alt=""><img class="tb" id="tb2" src="assets/tb2.png" style="left:548px" alt=""></div>
+        <div class="scr" id="s3"><img class="bg" src="assets/t_open_blank.webp" alt="">
           <div class="dt" id="tDt"><div class="ttl" id="tTitle"></div><div id="tWhen"></div><div id="tWhere"></div><div id="tState"></div><div class="chips" id="tChips"></div><div id="tMemo"></div></div>
-          <div class="sclip" id="cD" data-t0="0.9" data-rate="0.5" data-dur="3000" style="left:562px;top:128px"><video src="assets/cut2.mp4" muted playsinline preload="auto" style="object-position:86% 55%;transform:scale(2.1);transform-origin:86% 55%"></video><img class="still" id="tStill" alt=""><div class="pbtn"></div><div class="cap">0:08</div></div></div>
-        <div class="scr" id="m0"><img class="bg" src="assets/m_map.png" alt=""><img id="mCard" class="off" src="assets/m_card.png" alt=""></div>
-        <div class="scr" id="m1"><img class="bg" src="assets/m_modal_blank.png" alt="">
+          <div class="sclip" id="cD" data-t0="0.9" data-rate="0.5" data-dur="3000" style="left:562px;top:128px"><video src="assets/cut2.mp4" muted playsinline preload="metadata" style="object-position:86% 55%;transform:scale(2.1);transform-origin:86% 55%"></video><img class="still" id="tStill" alt=""><div class="pbtn"></div><div class="cap">0:08</div></div></div>
+        <div class="scr" id="m0"><img class="bg" src="assets/m_map.webp" alt=""><img id="mCard" class="off" src="assets/m_card.webp" alt=""></div>
+        <div class="scr" id="m1"><img class="bg" src="assets/m_modal_blank.webp" alt="">
           <img class="mb" id="mb0" src="assets/mb0.png" style="left:20px;top:47px;width:136px;--on:1;--off:.78" alt=""><img class="mb" id="mb1" src="assets/mb1.png" style="left:20px;top:174.5px;width:116px;--on:1.28;--off:1" alt="">
           <img class="mb" id="mb2" src="assets/mb2.png" style="left:20px;top:275.5px;width:116px;--on:1.28;--off:1" alt=""><img class="mb" id="mb3" src="assets/mb3.png" style="left:20px;top:375.5px;width:116px;--on:1.28;--off:1" alt="">
           <div class="dt" id="mDt"><div id="mRun"></div><div class="ttl" id="mTitle"></div><div id="mWhen"></div><div id="mWhere"></div><div id="mState"></div><div class="chips" id="mChips"></div><div id="mBtn"></div></div>
-          <div class="sclip" id="cM" style="left:225px;top:229px"><video src="assets/dande.mp4" muted playsinline preload="auto"></video><div class="pbtn"></div><div class="cap">0:08</div></div></div>
-        <div class="scr" id="m2"><img class="bg" src="assets/m_run_blank.png" alt="">
+          <div class="sclip" id="cM" style="left:225px;top:229px"><video src="assets/dande.mp4" muted playsinline preload="metadata"></video><div class="pbtn"></div><div class="cap">0:08</div></div></div>
+        <div class="scr" id="m2"><img class="bg" src="assets/m_run_blank.webp" alt="">
           <div class="dt" id="rDt"><div id="rHdr"></div><div class="ttl" id="rTitle"></div><div id="rWhen"></div><div id="rWhere"></div><div id="rState"></div><div class="chips" id="rChips"></div><div id="rMemo"></div></div>
-          <div class="sclip" id="cR" style="left:562px;top:128px"><video src="assets/dande.mp4" muted playsinline preload="auto"></video><div class="pbtn"></div><div class="cap">0:08</div></div></div>
-        <div class="scr" id="m3"><img class="bg" src="assets/m_list.png" alt=""></div>
+          <div class="sclip" id="cR" style="left:562px;top:128px"><video src="assets/dande.mp4" muted playsinline preload="metadata"></video><div class="pbtn"></div><div class="cap">0:08</div></div></div>
+        <div class="scr" id="m3"><img class="bg" src="assets/m_list.webp" alt=""></div>
         <div class="scr x-time" id="x">
-          <div id="xA"><img class="full" src="assets/a_elem.png" alt=""><img class="full" id="xTime" src="assets/a_time.png" alt=""></div>
-          <img class="full" id="xPeekBg" src="assets/a_peek_bg2.png" alt=""><img class="full" id="xPeekTx" src="assets/a_peek_tx.png" alt="">
-          <img id="xOrb" src="assets/a_orb.png" alt=""><div id="xCta">자세히 보기</div>
-          <div id="xOpen"><img class="full" style="position:absolute" src="assets/t_open2.png" alt="">
-            <div class="sclip" id="cX" data-t0="0.9" data-rate="0.5" data-dur="3000" style="left:562px;top:128px"><video src="assets/cut2.mp4" muted playsinline preload="auto" style="object-position:86% 55%;transform:scale(2.1);transform-origin:86% 55%"></video><div class="pbtn"></div><div class="cap">0:08</div></div></div>
-          <img class="full" id="xList" src="assets/n_list.png" alt="">
+          <div id="xA"><img class="full" src="assets/a_elem.webp" alt=""><img class="full" id="xTime" src="assets/a_time.webp" alt=""></div>
+          <img class="full" id="xPeekBg" src="assets/a_peek_bg2.webp" alt=""><img class="full" id="xPeekTx" src="assets/a_peek_tx.png" alt="">
+          <img id="xOrb" src="assets/a_orb.webp" alt=""><div id="xCta">자세히 보기</div>
+          <div id="xOpen"><img class="full" style="position:absolute" src="assets/t_open2.webp" alt="">
+            <div class="sclip" id="cX" data-t0="0.9" data-rate="0.5" data-dur="3000" style="left:562px;top:128px"><video src="assets/cut2.mp4" muted playsinline preload="metadata" style="object-position:86% 55%;transform:scale(2.1);transform-origin:86% 55%"></video><div class="pbtn"></div><div class="cap">0:08</div></div></div>
+          <img class="full" id="xList" src="assets/n_list.webp" alt="">
           <div id="xMorph"></div>
-          <div id="xDet"><img class="full" id="xDetL" src="assets/n_detail.png" alt=""><div id="xDetR"><img class="full" src="assets/n_detail.png" alt=""><img class="full" id="xDet2" src="assets/n_detail2.png" alt=""></div></div>
+          <div id="xDet"><img class="full" id="xDetL" src="assets/n_detail.webp" alt=""><div id="xDetR"><img class="full" src="assets/n_detail.webp" alt=""><img class="full" id="xDet2" src="assets/n_detail2.webp" alt=""></div></div>
           <div id="xDim"></div>
           <div id="xCard"><img id="xClose" src="assets/md_close.png" alt=""><img id="xS" src="assets/ic_s.png" alt=""><img id="xBadge" src="assets/ic_badge.png" alt=""><img id="xTxt" src="assets/md_text.png" alt=""></div>
         </div>
-        <div id="clip"><video id="vc" src="assets/cut2.mp4" muted playsinline preload="auto"></video></div>
+        <div id="clip"><video id="vc" src="assets/cut2.mp4" muted playsinline preload="metadata"></video></div>
         <div class="hot" data-scr="0" data-go="7" data-anim="1"  style="left:457px;top:274px;width:280px;height:280px"></div>
         <div class="hot nohint" data-scr="1" data-go="9"  style="left:277px;top:94px;width:640px;height:640px"></div>
         <div class="hot" data-scr="1" data-go="9"  style="left:457px;top:274px;width:280px;height:280px"></div>
