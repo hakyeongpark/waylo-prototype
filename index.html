@@ -347,10 +347,7 @@
         <div class="hot" data-scr="3" data-go="9"  style="left:72px;top:48px;width:52px;height:52px"></div>
         <div class="hot" data-scr="3" data-play="cD" style="left:810px;top:364px;width:64px;height:64px"></div>
         <div class="hot" data-scr="4" data-go="12" style="left:296px;top:280px;width:68px;height:134px;border-radius:34px"></div>
-        <div class="hot" data-scr="4.5" data-md="0" data-go="13" data-anim="1" style="left:302px;top:552px;width:52px;height:52px"></div>
-        <div class="hot" data-scr="4.5" data-md="1" data-go="13" data-anim="1" style="left:374px;top:552px;width:52px;height:52px"></div>
-        <div class="hot" data-scr="4.5" data-md="2" data-go="13" data-anim="1" style="left:446px;top:552px;width:52px;height:52px"></div>
-        <div class="hot" data-scr="4.5" data-md="3" data-go="13" data-anim="1" style="left:518px;top:552px;width:52px;height:52px"></div>
+        <div class="hot" data-scr="4.5" data-md="0" data-go="13" data-anim="1" style="left:540px;top:458px;width:52px;height:52px"></div>
         <div class="hot" data-scr="5" data-md="0" style="left:50px;top:77px;width:76px;height:76px"></div>
         <div class="hot" data-scr="5" data-md="1" style="left:40px;top:194.5px;width:76px;height:76px"></div>
         <div class="hot" data-scr="5" data-md="2" style="left:40px;top:295.5px;width:76px;height:76px"></div>
@@ -662,12 +659,12 @@ const FWD = {
   15() { busy = true; $('glass').classList.add('off'); $('tabletWrap').classList.remove('off');      // 그날의 러닝이 목록의 10월 15일 카드로 접혀 들어간다
         $('m2').classList.add('shrink'); setTab(7);
         later(() => { $('m2').classList.remove('shrink'); busy = false; update(); }, 750); },
-  13() { busy = true; const m = $('m1'); m.style.transformOrigin = (328 + 72 * mD) + 'px 578px';     // 누른 구슬이 커지면서 모달이 펼쳐진다
+  13() { busy = true; const m = $('m1'); m.style.transformOrigin = '566px 484px';     // 누른 화살표 자리에서 모달이 펼쳐진다
         m.style.transition = 'none'; m.classList.add('small'); void m.offsetWidth; m.style.transition = '';
         setTab(5); m.classList.remove('small');
         later(() => { busy = false; update(); }, 700); },
   12() { const m = $('m1'); if (!m.classList.contains('on')) { apply(12); return; }   // 닫으면 다시 구슬 자리로 줄어든다
-        busy = true; m.style.transformOrigin = (328 + 72 * mD) + 'px 578px'; m.classList.add('small'); setTab(4, 1);
+        busy = true; m.style.transformOrigin = '566px 484px'; m.classList.add('small'); setTab(4, 1);
         later(() => { m.style.transition = 'none'; m.classList.remove('small'); void m.offsetWidth; m.style.transition = ''; busy = false; update(); }, 700); },
   7() { busy = true; $('glass').classList.add('off'); $('tabletWrap').classList.remove('off');
         if (!$('sH').classList.contains('on') || !$('hb0').classList.contains('in')) setTab(0);
