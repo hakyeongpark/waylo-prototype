@@ -204,9 +204,9 @@
   #xMenu div { position: relative; height: 50px; padding-left: 18px; border-radius: 14px; font-size: 17.5px; line-height: 50px; font-weight: 500; letter-spacing: -0.02em; color: #6B6B70; cursor: pointer; transition: background .2s ease, color .2s ease; }
   #xMenu div.sel { background: #EFF0F4; color: #111214; }
   #xMenu div.dis { cursor: default; }
-  #xMenu div { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
-  #xMenu i { font-style: normal; height: 21px; padding: 0 9px; border-radius: 11px; background: #EFEFF2; font-size: 11.5px; line-height: 21px; font-weight: 400; color: #636366; transition: background .2s ease; }
-  #xMenu div.sel i { background: #fff; }
+  #xMenu div { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  #xMenu b { flex: none; width: 39px; font-weight: inherit; }                       /* 전체, 9월, 10월, 11월의 글자 칸 너비를 같게 해서 뒤의 개수가 한 줄로 맞는다 */
+  #xMenu i { font-style: normal; font-size: 14px; font-weight: 400; color: #8E8E93; }
   #xMenu div::after { content: ''; position: absolute; right: 18px; top: 20.5px; width: 9px; height: 9px; border-radius: 50%; background: #EFF653; opacity: 0; transition: opacity .2s ease; }
   #xMenu div.sel::after { opacity: 1; }
   #x.on.x-time #xDate, #x.on.x-elem #xDate, #x.on #xMenu.open { pointer-events: auto; }
@@ -644,7 +644,7 @@ function setTM(i, fade) {
 const XS = { 8: 'x-time', 9: 'x-elem', 10: 'x-peek', 11: 'x-open', 12: 'x-list', 13: 'x-det', 14: 'x-det', 15: 'x-sent' };
 function setX(k) { $('xMenu').classList.remove('open'); const x = $('x'), g = k === 14 || (k === 15 && x.classList.contains('x-g')); x.className = 'scr on ' + XS[k] + (g ? ' x-g' : ''); }
 /* 아카이브 날짜 드롭다운. 기본값은 Figma 화면 그대로 9월 41개. 전체와 다른 달은 보이기만 하고 눌리지 않는다 */
-[['전체', 111], ['9월', 41], ['10월', 36], ['11월', 34]].forEach(([l, n]) => { const r = document.createElement('div'); r.innerHTML = l + '<i>' + n + '개</i>'; const on = l === '9월'; r.classList.toggle('sel', on); r.classList.toggle('dis', !on);
+[['전체', 111], ['9월', 41], ['10월', 36], ['11월', 34]].forEach(([l, n]) => { const r = document.createElement('div'); r.innerHTML = '<b>' + l + '</b><i>· ' + n + '개</i>'; const on = l === '9월'; r.classList.toggle('sel', on); r.classList.toggle('dis', !on);
   r.onclick = e => { e.stopPropagation(); if (on) $('xMenu').classList.remove('open'); }; $('xMenu').appendChild(r); });
 $('xDate').onclick = e => { e.stopPropagation(); $('xMenu').classList.toggle('open'); };
 document.addEventListener('click', () => $('xMenu').classList.remove('open'));
