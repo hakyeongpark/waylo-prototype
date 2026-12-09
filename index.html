@@ -390,6 +390,8 @@
         <div class="hot" data-scr="0" data-go="7" data-anim="1"  style="left:457px;top:274px;width:280px;height:280px"></div>
         <div class="hot nohint" data-scr="1" data-go="9"  style="left:277px;top:94px;width:640px;height:640px"></div>
         <div class="hot" data-scr="1" data-go="9"  style="left:457px;top:274px;width:280px;height:280px"></div>
+        <div class="hot" data-scr="1" data-view="7" style="left:1066px;top:68px;width:52px;height:44px;border-radius:22px"></div>
+        <div class="hot" data-scr="7" data-view="1" style="left:1010px;top:78px;width:52px;height:44px;border-radius:22px"></div>
         <div class="hot" data-scr="2" data-go="8"  style="left:72px;top:48px;width:52px;height:52px"></div>
         <div class="hot" data-scr="2" data-tm="3" data-go="10" style="left:984px;top:262px;width:52px;height:52px"></div>
         <div class="hot" data-scr="2" data-tm="0" data-go="10" style="left:774px;top:474px;width:52px;height:52px"></div>
@@ -819,7 +821,8 @@ function update() {
 
 $('bS1').onclick = () => setScenario(1); $('bS2').onclick = () => setScenario(2); $('bS3').onclick = () => setScenario(3);
 $('bNext').onclick = next; $('bPrev').onclick = prev; $('bTap').onclick = tap;
-document.querySelectorAll('.hot').forEach(h => h.onclick = () => { if (h.dataset.tm !== undefined) { if (!h.dataset.go) { if (+h.dataset.tm !== tM) setTM(+h.dataset.tm, true); return; } setTM(+h.dataset.tm); }
+document.querySelectorAll('.hot').forEach(h => h.onclick = () => { if (h.dataset.view) { setTab(+h.dataset.view); return; }      // 홈의 구슬 보기 ↔ 목록 보기 전환: 단계는 그대로 두고 화면만 바꾼다
+  if (h.dataset.tm !== undefined) { if (!h.dataset.go) { if (+h.dataset.tm !== tM) setTM(+h.dataset.tm, true); return; } setTM(+h.dataset.tm); }
   if (h.dataset.md !== undefined) { if (!h.dataset.go) { if (+h.dataset.md !== mD) setMD(+h.dataset.md, true); return; } setMD(+h.dataset.md); }
   if (h.dataset.play === '1') playClip(); else if (h.dataset.play) playS(h.dataset.play); else go(+h.dataset.go, !!h.dataset.anim); });
 document.addEventListener('keydown', e => {
