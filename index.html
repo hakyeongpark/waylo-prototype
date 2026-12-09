@@ -82,10 +82,13 @@
   #ring2.show { opacity: 1; scale: 1; transition: opacity .2s ease; }
   #ring2 path { stroke-dashoffset: 100; transition: stroke-dashoffset 0s .5s; }
   #ring2.show path { stroke-dashoffset: 0; transition: stroke-dashoffset 1.9s cubic-bezier(.4,0,.3,1); }
-  #bead { left: 1452px; top: 408px; width: 456px; height: 456px; transform-origin: 50% 42.1%; opacity: 0; }
+  /* 노란 원이 다 그려지면 두 원이 구슬 크기(지름 320.7)로 오므라들고, 그 자리에서 구슬이 맺힌다 */
+  #ring1.show.fit { scale: .891; transition: scale .5s cubic-bezier(.6,0,.2,1); }
+  #ring2.show.fit { scale: .81; transition: scale .5s cubic-bezier(.6,0,.2,1); }
+  #bead { left: 1395px; top: 380.6px; width: 527.3px; height: 491.8px; transform-origin: 42.66% 38.52%; opacity: 0; }      /* 구슬 가운데 = 원의 가운데 (1620, 570) */
   #bead.show { animation: beadIn 1s ease-out both; }                        /* 원이 오므라들며 쫀득하게 맺힌다 */
   #bead.fly { animation: beadOut .46s ease-in both; }                       /* 물방울처럼 뿅 사라진다 */
-  @keyframes beadIn { 0% { opacity: 0; transform: scale(.5); } 34% { opacity: 1; transform: scale(1.1, 1.05); } 54% { transform: scale(.95, .99); } 74% { transform: scale(1.03, 1.01); } 100% { opacity: 1; transform: scale(1); } }
+  @keyframes beadIn { 0% { opacity: 0; transform: scale(.98); } 26% { opacity: 1; transform: scale(1.08, 1.04); } 48% { transform: scale(.95, .985); } 70% { transform: scale(1.025, 1.01); } 100% { opacity: 1; transform: scale(1); } }
   @keyframes beadOut { 0% { opacity: 1; transform: scale(1); } 32% { opacity: 1; transform: scale(1.1, .93); } 58% { opacity: 1; transform: scale(.86, 1.1); } 100% { opacity: 0; transform: scale(0); } }
   #flash { inset: 0; background: radial-gradient(circle at 1680px 600px, rgba(255,255,255,.75), rgba(255,255,255,0) 420px); opacity: 0; }
   #flash.go { animation: flash .7s ease-out; }
@@ -96,7 +99,12 @@
   #eSub { left: 0; right: 0; top: 253px; text-align: center; font-size: 36px; font-weight: 500; line-height: 49px; letter-spacing: -0.015em; text-shadow: 0 2px 12px rgba(0,0,0,.35); }
   #end img.eo { position: absolute; transform: scale(0); opacity: 0; transition: transform .6s cubic-bezier(.2,1.5,.4,1), opacity .3s ease; }
   #end.show img.eo { transform: scale(1); opacity: 1; }
-  #eSum { left: 520px; top: 650px; width: 880px; height: 212px; opacity: 0; transition: opacity .6s ease 1s; }
+  #eSum { left: 560px; top: 690px; width: 800px; height: 132px; opacity: 0; transition: opacity .6s ease 1s; }      /* Figma 563:5787: 이름이 위, 숫자가 아래 */
+  #eSum::before { content: ""; position: absolute; left: 11px; top: -22px; width: 778px; height: 176px; border-radius: 50%; background: rgba(10,15,13,.3); filter: blur(52.8px); }
+  #eSum .c { position: absolute; top: 22px; transform: translateX(-50%); text-align: center; white-space: nowrap; text-shadow: 0 2px 10px rgba(0,0,0,.45); }
+  #eSum .c i { display: block; font-style: normal; font-size: 20px; line-height: 27px; font-weight: 500; letter-spacing: -0.015em; color: rgba(255,255,255,.8); }
+  #eSum .c b { display: block; margin-top: 20px; font-weight: 400; font-size: 40px; line-height: 44px; }
+  #eSum .l { position: absolute; top: 28px; width: 1px; height: 79px; background: rgba(255,255,255,.5); }
   #end.show #eSum { opacity: .8; }
   @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.35); } }
   @keyframes flash { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
@@ -112,6 +120,33 @@
   .tx { position: absolute; white-space: nowrap; letter-spacing: -0.015em; font-weight: 500; }
   .t16 { font-size: 16px; line-height: 24px; } .t14 { font-size: 14px; line-height: 21px; }
   .cK { color: #111214; } .cG { color: #8e9097; }
+  /* 화면 제목: 나의 지도(Figma 213:4944)와 같은 크기, 같은 자리로 맞춘다 */
+  .pt { position: absolute; left: 72px; top: 66px; font-family: "Instrument Sans", Pretendard, sans-serif; font-weight: 400; font-size: 48px; line-height: 53px; letter-spacing: -0.04em; color: #111214; white-space: nowrap; }
+  /* 달 고르기 알약과 목록 (나의 지도) */
+  .dd { position: absolute; width: 171.5px; height: 52px; border-radius: 26px; background: #F9F9FB; box-shadow: inset 0 0 0 1.5px #fff, 0 8px 18px rgba(60,66,87,.07); cursor: pointer; z-index: 5; display: flex; align-items: center; gap: 7px; padding-left: 20px; }
+  .dd b { font-size: 16px; font-weight: 500; letter-spacing: -0.02em; color: #111214; }
+  .dd i { font-style: normal; height: 21px; padding: 0 9px; border-radius: 11px; background: #EFEFF2; font-size: 11.5px; line-height: 21px; color: #636366; letter-spacing: -0.02em; }
+  .dd svg { position: absolute; right: 19px; top: 21px; width: 14px; height: 9px; fill: none; stroke: #111214; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  #m0.on #mDate, #m0.on #mMenu.open { pointer-events: auto; }
+  /* 아래 타임라인 (그날의 러닝 · 10월 15일 전체 보기) */
+  .cov { position: absolute; left: 0; top: 0; width: 1194px; height: 834px; clip-path: inset(726px 0 0 0); }
+  .tlS { position: absolute; left: 59.6px; top: 740.2px; width: 1069.7px; }
+  .tlS.pick { opacity: .6; -webkit-mask-image: radial-gradient(circle 34px at 837.2px 35.8px, transparent 29px, #000 33px); mask-image: radial-gradient(circle 34px at 837.2px 35.8px, transparent 29px, #000 33px); }
+  .tsAll { position: absolute; left: 55.9px; top: 731.7px; width: 88px; }
+  .tsAll.sel { scale: 1.3; }
+  #oTitle { left: 75px; top: 173px; font-size: 36px; line-height: 49px; font-weight: 600; color: #111214; }
+  #rMemo.ph { color: #aeaeb2; }
+  #rMemo .caret { display: inline-block; width: 1.5px; height: 17px; margin-left: 2px; vertical-align: -3px; background: #111214; animation: caret .9s steps(1) infinite; }
+  @keyframes caret { 50% { opacity: 0; } }
+  /* 새 길 상세: 이름이 위, 숫자가 아래 */
+  #xStat { position: absolute; left: 548px; top: 158px; width: 190px; height: 90px; background: #fdfdfd; }
+  #xStat .c { position: absolute; top: 12px; transform: translateX(-50%); text-align: center; white-space: nowrap; }
+  #xStat .c i { display: block; font-style: normal; font-size: 12px; line-height: 18px; font-weight: 500; letter-spacing: -0.015em; color: #8e9097; }
+  #xStat .c b { display: block; margin-top: 4px; font-weight: 400; font-size: 40px; line-height: 44px; color: #636366; }
+  #xStat .c b small { font-family: Pretendard, sans-serif; font-size: 14px; font-weight: 500; letter-spacing: -0.015em; margin-left: 2px; color: #8e9097; }
+  #xRef { position: absolute; left: 1070px; top: 174px; width: 52px; height: 52px; border-radius: 50%; background: #fff; box-shadow: 0 8px 18px rgba(60,66,87,.07); }
+  #xRef svg { position: absolute; left: 15px; top: 15px; width: 22px; height: 22px; fill: none; stroke: #3c3d43; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .pk { position: absolute; opacity: .55; }
   #chips { position: absolute; left: 72px; top: 129px; display: flex; gap: 8px; }
   #chips span { background: #f2f2f5; border-radius: 5px; padding: 6px 12px; font-size: 14px; line-height: 21px; font-weight: 500; letter-spacing: -0.015em; color: #55575e; }
   /* 시나리오 2 */
@@ -202,7 +237,7 @@
   .stat { position: absolute; font-size: 40px; line-height: 49px; }
   #sH.noanim *, #sH.noanim { transition: none !important; }
   /* 시나리오 3: 상태 클래스(x-time, x-elem, x-peek, x-open, x-list, x-det, x-sent)만 바꾸면 CSS 전환이 이어 준다 */
-  #x > *, #xA > img, #xDet > img, #xCard > img { position: absolute; }
+  #x > *, #xA > img, #xDet > img, #xCard > img, #xList > img, #xPeekBg > img { position: absolute; }
   #x .full { left: 0; top: 0; width: 1194px; height: 834px; }
   #xA { inset: 0; transition: opacity .5s ease, transform .65s cubic-bezier(.2,.8,.2,1); }
   #xTime { opacity: 0; transition: opacity .55s ease; }
@@ -213,40 +248,40 @@
   #xDate b, #xDate i { flex: none; white-space: nowrap; }
   #xDate b { font-size: 16px; font-weight: 500; letter-spacing: -0.02em; color: #111214; }
   #xDate i { font-style: normal; height: 21px; padding: 0 9px; border-radius: 11px; background: #EFEFF2; font-size: 11.5px; line-height: 21px; color: #636366; letter-spacing: -0.02em; }
-  #xMenu { left: 817.5px; top: 122px; width: 171.5px; padding: 9px; border-radius: 21px; background: #fff; box-shadow: 0 10px 30px rgba(60,66,87,.10), 0 1px 3px rgba(60,66,87,.05); z-index: 6;
+  #xMenu, #mMenu { left: 817.5px; top: 122px; width: 171.5px; padding: 9px; border-radius: 21px; background: #fff; box-shadow: 0 10px 30px rgba(60,66,87,.10), 0 1px 3px rgba(60,66,87,.05); z-index: 6;
            display: flex; flex-direction: column; gap: 8px; opacity: 0; visibility: hidden; transform: translateY(-8px) scale(.97); transform-origin: 50% 0;
            transition: opacity .22s ease, transform .3s cubic-bezier(.2,.8,.2,1), visibility 0s linear .3s; }
-  #xMenu.open { opacity: 1; visibility: visible; transform: none; transition: opacity .22s ease, transform .3s cubic-bezier(.2,.8,.2,1), visibility 0s; }
-  #xMenu div { position: relative; height: 50px; padding-left: 18px; border-radius: 14px; font-size: 17.5px; line-height: 50px; font-weight: 500; letter-spacing: -0.02em; color: #6B6B70; cursor: pointer; transition: background .2s ease, color .2s ease; }
-  #xMenu div.sel { background: #EFF0F4; color: #111214; }
-  #xMenu div.dis { cursor: default; }
-  #xMenu div { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
-  #xMenu b { flex: none; width: 39px; font-weight: inherit; }                       /* 전체, 9월, 10월, 11월의 글자 칸 너비를 같게 해서 뒤의 개수가 한 줄로 맞는다 */
-  #xMenu i { font-style: normal; font-size: 14px; font-weight: 400; color: #8E8E93; }
-  #xMenu div::after { content: ''; position: absolute; right: 18px; top: 20.5px; width: 9px; height: 9px; border-radius: 50%; background: #EFF653; opacity: 0; transition: opacity .2s ease; }
-  #xMenu div.sel::after { opacity: 1; }
-  #x.on.x-time #xDate, #x.on.x-elem #xDate, #x.on #xMenu.open { pointer-events: auto; }
+  #xMenu.open, #mMenu.open { opacity: 1; visibility: visible; transform: none; transition: opacity .22s ease, transform .3s cubic-bezier(.2,.8,.2,1), visibility 0s; }
+  #xMenu div, #mMenu div { position: relative; height: 50px; padding-left: 18px; border-radius: 14px; font-size: 17.5px; line-height: 50px; font-weight: 500; letter-spacing: -0.02em; color: #6B6B70; cursor: pointer; transition: background .2s ease, color .2s ease; }
+  #xMenu div.sel, #mMenu div.sel { background: #EFF0F4; color: #111214; }
+  #xMenu div.dis, #mMenu div.dis { cursor: default; }
+  #xMenu div, #mMenu div { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  #xMenu b, #mMenu b { flex: none; width: 39px; font-weight: inherit; }                       /* 전체, 9월, 10월, 11월의 글자 칸 너비를 같게 해서 뒤의 개수가 한 줄로 맞는다 */
+  #xMenu i, #mMenu i { font-style: normal; font-size: 14px; font-weight: 400; color: #8E8E93; }
+  #xMenu div::after, #mMenu div::after { content: ''; position: absolute; right: 18px; top: 20.5px; width: 9px; height: 9px; border-radius: 50%; background: #EFF653; opacity: 0; transition: opacity .2s ease; }
+  #xMenu div.sel::after, #mMenu div.sel::after { opacity: 1; }
+  #x.on.x-time #xDate, #x.on.x-elem #xDate, #x.on #xMenu.open, #mMenu.open { pointer-events: auto; }
   #x.x-peek #xA, #x.x-open #xA { transform: scale(.96); }
   #x.x-list #xA, #x.x-det #xA, #x.x-sent #xA { opacity: 0; transform: translateX(-36px); }
-  #xPeekBg { opacity: 0; transition: opacity .4s ease; }      /* 같은 요소의 구슬 줄: 커진 구슬과 세로 가운데를 맞추고 양옆에 둘씩 */
+  #xPeekBg { inset: 0; opacity: 0; transition: opacity .4s ease; }      /* 같은 요소의 구슬 줄: 커진 구슬과 세로 가운데를 맞추고 양옆에 둘씩 */
   #x.x-peek #xPeekBg, #x.x-open #xPeekBg { opacity: 1; }
-  #xPeekTx { opacity: 0; transform: translateY(-28px); transition: opacity .25s ease, transform .5s cubic-bezier(.2,.8,.2,1); }
-  #x.x-peek #xPeekTx { opacity: 1; transform: translateY(-40px); transition: opacity .45s ease .2s, transform .6s cubic-bezier(.2,.8,.2,1) .1s; }
-  #xCta { left: 441.5px; top: 658px; width: 311px; height: 52px; border-radius: 26px; background: url(assets/cta.png) center / 100% 100%; box-shadow: 0 10px 24px rgba(20,24,40,.16); color: #fff; font-size: 15px; font-weight: 500; letter-spacing: -0.015em; line-height: 52px; text-align: center;
+  #xPeekTx { opacity: 0; transform: translateY(44px); transition: opacity .25s ease, transform .5s cubic-bezier(.2,.8,.2,1); }
+  #x.x-peek #xPeekTx { opacity: 1; transform: translateY(32px); transition: opacity .45s ease .2s, transform .6s cubic-bezier(.2,.8,.2,1) .1s; }
+  #xCta { left: 441.5px; top: 706px; width: 311px; height: 52px; border-radius: 26px; background: radial-gradient(76.9% 76.9% at 50% 87.5%, #596378, #111214); box-shadow: 0 0 10px rgba(0,0,0,.25); color: #fff; font-size: 15px; font-weight: 500; letter-spacing: -0.015em; line-height: 52px; text-align: center;
           opacity: 0; transform: translateY(10px); transition: opacity .2s ease, transform .3s ease; }
   #x.x-peek #xCta { opacity: 1; transform: none; transition: opacity .45s ease .35s, transform .55s cubic-bezier(.2,.8,.2,1) .35s; }
   @keyframes xBob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
-  #xOrb { left: 395.4px; top: 171.4px; width: 491.5px; height: 463.5px; transform-origin: 201.6px 173.6px; transform: translate(19px,-45px) scale(.47); opacity: 0;
+  #xOrb { left: 395.4px; top: 243.4px; width: 491.5px; height: 463.5px; transform-origin: 201.6px 173.6px; transform: translate(19px,-117px) scale(.47); opacity: 0;
           transition: transform .5s cubic-bezier(.4,0,.2,1), opacity .2s ease .3s; }
   #x.x-peek #xOrb { transform: none; opacity: 1; transition: transform .75s cubic-bezier(.25,1.2,.35,1), opacity .15s ease; animation: xBob 4.4s ease-in-out .8s infinite; }      /* 누른 구슬이 가운데로 커진다 */
-  #x.x-open #xOrb { transform: translate(245px,51px) scale(2); opacity: 0; transition: transform .75s cubic-bezier(.3,0,.1,1), opacity .4s ease .15s; }   /* 구슬이 사진 자리로 번진다 */
-  #xOpen { inset: 0; opacity: 0; clip-path: circle(140px at 597px 345px); transition: clip-path .55s cubic-bezier(.4,0,.2,1), opacity .3s ease .25s; }
+  #x.x-open #xOrb { transform: translate(245px,-21px) scale(2); opacity: 0; transition: transform .75s cubic-bezier(.3,0,.1,1), opacity .4s ease .15s; }   /* 구슬이 사진 자리로 번진다 */
+  #xOpen { inset: 0; opacity: 0; clip-path: circle(140px at 597px 417px); transition: clip-path .55s cubic-bezier(.4,0,.2,1), opacity .3s ease .25s; }
   #x.x-open #xOpen { opacity: 1; clip-path: circle(1250px at 842px 396px); transition: clip-path .95s cubic-bezier(.3,0,.1,1), opacity .2s ease; }
-  #xList { opacity: 0; transform: translateX(36px); transform-origin: 237px 516px; transition: opacity .5s ease, transform .65s cubic-bezier(.2,.8,.2,1); }
+  #xList { inset: 0; opacity: 0; transform: translateX(36px); transform-origin: 237px 470px; transition: opacity .5s ease, transform .65s cubic-bezier(.2,.8,.2,1); }
   #x.x-list #xList { opacity: 1; transform: none; }
   #x.x-det #xList, #x.x-sent #xList { opacity: 0; transform: none; transition: opacity .4s ease; }
   /* 흰 카드가 목록 카드 자리에서 상세 지도 카드 크기로 자라고, 그 위로 상세 내용이 떠오른다 */
-  #xMorph { left: 72px; top: 321px; width: 331px; height: 390px; border-radius: 25px; background: #fff; box-shadow: 0 12px 34px rgba(20,24,40,.07); opacity: 0;
+  #xMorph { left: 72px; top: 275px; width: 331px; height: 390px; border-radius: 25px; background: #fff; box-shadow: 0 12px 34px rgba(20,24,40,.07); opacity: 0;
             transition: top .5s cubic-bezier(.4,0,.2,1), width .5s cubic-bezier(.4,0,.2,1), height .5s cubic-bezier(.4,0,.2,1), opacity .25s ease .3s; }
   #x.x-det #xMorph, #x.x-sent #xMorph { top: 144px; width: 670px; height: 605px; opacity: 1;
             transition: top .6s cubic-bezier(.2,.85,.25,1), width .6s cubic-bezier(.2,.85,.25,1), height .6s cubic-bezier(.2,.85,.25,1), opacity .12s ease; }
@@ -343,7 +378,7 @@
       <img id="past" class="abs fade off" src="assets/past.webp" alt=""><div id="pastLabel" class="abs sh fade off">10.15</div>
       <div id="ring1" class="abs"></div>
       <svg id="ring2" class="abs" viewBox="0 0 400 400"><defs><linearGradient id="ring2g" gradientUnits="userSpaceOnUse" x1="262" y1="0" x2="138" y2="400"><stop offset="0" stop-color="#EFF653"/><stop offset="1" stop-color="#C2E4FC"/></linearGradient></defs><path d="M200 2A198 198 0 1 1 199.99 2" fill="none" stroke="url(#ring2g)" stroke-width="4" pathLength="100" stroke-dasharray="100"/></svg>
-      <img id="bead" class="abs" src="assets/bead2.webp" alt="">
+      <img id="bead" class="abs" src="assets/bead3.webp" alt="">
 
       <div id="end" class="abs fade off">
         <div id="eDate" class="abs num">11.29</div>
@@ -355,7 +390,7 @@
         <img class="eo" src="assets/e_dog.webp" style="left:1036px;top:470px;width:188px;transition-delay:.63s" alt="">
         <img class="eo" src="assets/e_sunset.webp" style="left:1202px;top:392px;width:188px;transition-delay:.75s" alt="">
         <img class="eo" src="assets/e_forest.webp" style="left:1348px;top:444px;width:188px;transition-delay:.87s" alt="">
-        <img id="eSum" class="abs" src="assets/summary2.webp" alt="">
+        <div id="eSum" class="abs"><div class="c" style="left:77px"><i>시간</i><b class="num">48:02</b></div><div class="l" style="left:199.5px"></div><div class="c" style="left:298px"><i>km</i><b class="num">5.2</b></div><div class="l" style="left:396.5px"></div><div class="c" style="left:509px"><i>평균 bpm</i><b class="num">142</b></div><div class="l" style="left:621.5px"></div><div class="c" style="left:734px"><i>케이던스</i><b class="num">160</b></div></div>
       </div>
 
       <div id="card" class="abs"><div class="l1"></div><div class="l2"></div></div>
@@ -381,24 +416,25 @@
         <div class="scr" id="s3"><img class="bg" src="assets/t_open_blank.webp" alt="">
           <div class="dt" id="tDt"><div class="ttl" id="tTitle"></div><div id="tWhen"></div><div id="tWhere"></div><div id="tState"></div><div class="chips" id="tChips"></div><div id="tMemo"></div></div>
           <div class="sclip" id="cD" data-t0="0.9" data-rate="0.5" data-dur="3000" style="left:562px;top:128px"><div class="pbtn"></div><div class="cap">0:08</div></div></div>
-        <div class="scr" id="m0"><img class="bg" src="assets/m_map.webp" alt=""><img id="mCard" class="off" src="assets/m_card.webp" alt=""></div>
+        <div class="scr" id="m0"><img class="bg" src="assets/m_map.webp" alt=""><img id="mCard" class="off" src="assets/m_card.webp" alt=""><div class="dd" id="mDate" style="left:950.5px;top:60px"><b>전체</b><i>111개</i><svg viewBox="0 0 14 9"><path d="m1.5 1.5 5.5 5.5 5.5-5.5"/></svg></div><div id="mMenu" class="xm" style="position:absolute;left:950.5px;top:122px"></div></div>
         <div class="scr" id="m1"><img class="bg" src="assets/m_modal_blank.webp" alt="">
           <div class="mb" id="mb0" style="top:69px"><img class="bo" src="assets/db0_off.webp" alt=""><img class="bs" src="assets/db0_on.webp" alt=""><span class="num">10.15</span></div><div class="mb" id="mb1" style="top:186.5px"><img class="bo" src="assets/db1_off.webp" alt=""><img class="bs" src="assets/db1_on.webp" alt=""><span class="num">10.26</span></div><div class="mb" id="mb2" style="top:285.5px"><img class="bo" src="assets/db2_off.webp" alt=""><img class="bs" src="assets/db2_on.webp" alt=""><span class="num">11.19</span></div><div class="mb" id="mb3" style="top:385.5px"><img class="bo" src="assets/db3_off.webp" alt=""><img class="bs" src="assets/db3_on.webp" alt=""><span class="num">11.29</span></div>
           <div class="dt" id="mDt"><div id="mRun"></div><div class="ttl" id="mTitle"></div><div id="mWhen"></div><div id="mWhere"></div><div id="mState"></div><div class="chips" id="mChips"></div><div id="mBtn"></div></div>
           <div class="sclip" id="cM" style="left:225px;top:229px"><div class="pbtn"></div><div class="cap">0:08</div></div></div>
-        <div class="scr" id="m2"><img class="bg" src="assets/m_run_blank.webp" alt="">
+        <div class="scr" id="m2"><img class="bg" src="assets/m_run_blank.webp" alt=""><img class="cov" src="assets/t_detail4.webp" alt=""><img class="tlS pick" id="tlR" src="assets/tl_1015.webp" alt=""><img class="tsAll" src="assets/ts_all.webp" alt=""><img class="ts sel" id="tsR" src="assets/ts_d0.webp" style="left:796.8px" alt="">
           <div class="dt" id="rDt"><div id="rHdr"></div><div class="ttl" id="rTitle"></div><div id="rWhen"></div><div id="rWhere"></div><div id="rState"></div><div class="chips" id="rChips"></div><div id="rMemo"></div></div>
           <div class="sclip" id="cR" style="left:562px;top:128px"><video src="assets/dande.mp4" muted playsinline preload="metadata"></video><div class="pbtn"></div><div class="cap">0:08</div></div></div>
-        <div class="scr" id="m3"><img class="bg" src="assets/m_list.webp" alt=""><div class="vtc" style="top:54px;height:84px"></div></div>
+        <div class="scr" id="m3"><img class="bg" src="assets/m_list2.webp" alt=""><div class="pt">My Running</div><div class="vtc" style="top:54px;height:84px"></div></div>
+        <div class="scr" id="s2b"><img class="bg" src="assets/t_1015.webp" alt=""><div class="tx" id="oTitle">민들레가 막 피던 날</div><img class="tlS" src="assets/tl_1015.webp" alt=""><img class="tsAll sel" src="assets/ts_all.webp" alt=""></div>
         <div class="scr x-time" id="x">
-          <div id="xA"><img class="full" src="assets/a_elem.webp" alt=""><img class="full" id="xTime" src="assets/a_time.webp" alt=""><div id="xDate" style="position:absolute"><div class="in"><b id="xDateL">9월</b><i id="xDateN">41개</i></div></div><div id="xMenu" style="position:absolute"></div></div>
-          <img class="full" id="xPeekBg" src="assets/a_peek_bg2.webp" alt=""><img class="full" id="xPeekTx" src="assets/a_peek_tx.png" alt="">
+          <div id="xA"><img class="full" src="assets/a_elem2.webp" alt=""><img class="full" id="xTime" src="assets/a_time2.webp" alt=""><div class="pt">Archive</div><div id="xDate" style="position:absolute"><div class="in"><b id="xDateL">9월</b><i id="xDateN">41개</i></div></div><div id="xMenu" style="position:absolute"></div></div>
+          <div id="xPeekBg"><img class="full" src="assets/a_blank.webp" alt=""><div class="pt">Archive</div><img class="pk" src="assets/pk0.webp" style="left:-158.4px;top:247.6px;width:338.7px" alt=""><img class="pk" src="assets/pk1.webp" style="left:13.6px;top:247.6px;width:338.7px" alt=""><img class="pk" src="assets/pk2.webp" style="left:160.6px;top:222.6px;width:388.9px" alt=""><img class="pk" src="assets/pk3.webp" style="left:651.5px;top:229.5px;width:375.0px" alt=""><img class="pk" src="assets/pk4.webp" style="left:836.0px;top:242.0px;width:350.0px" alt=""><img class="pk" src="assets/pk5.webp" style="left:981.1px;top:215.1px;width:403.8px" alt=""></div><img class="full" id="xPeekTx" src="assets/a_peek_tx.png" alt="">
           <img id="xOrb" src="assets/a_orb.webp" alt=""><div id="xCta">자세히 보기</div>
           <div id="xOpen"><img class="full" style="position:absolute" src="assets/t_open2.webp" alt="">
             <div class="sclip" id="cX" data-t0="0.9" data-rate="0.5" data-dur="3000" style="left:562px;top:128px"><video src="assets/cut2.mp4" muted playsinline preload="metadata" style="object-position:86% 55%;transform:scale(2.1);transform-origin:86% 55%"></video><div class="pbtn"></div><div class="cap">0:08</div></div></div>
-          <img class="full" id="xList" src="assets/n_list.webp" alt="">
+          <div id="xList"><img class="full" src="assets/n_list2.webp" alt=""><div class="pt">New road</div><div id="xRef"><svg viewBox="0 0 22 22"><path d="M18.5 11a7.5 7.5 0 1 1-2.2-5.3"/><path d="M18.6 2.8v3.4h-3.4"/></svg></div></div>
           <div id="xMorph"></div>
-          <div id="xDet"><img class="full" id="xDetL" src="assets/n_detail.webp" alt=""><div id="xDetR"><img class="full" src="assets/n_detail.webp" alt=""><img class="full" id="xDet2" src="assets/n_detail2.webp" alt=""></div></div>
+          <div id="xDet"><img class="full" id="xDetL" src="assets/n_detail.webp" alt=""><div id="xStat"><div class="c" style="left:50px"><i>km</i><b class="num">4.6</b></div><div class="c" style="left:141px"><i>예상 시간</i><b class="num">42<small>분</small></b></div></div><div id="xDetR"><img class="full" src="assets/n_detail.webp" alt=""><img class="full" id="xDet2" src="assets/n_detail2.webp" alt=""></div></div>
           <div id="xDim"></div>
           <div id="xCard"><img id="xClose" src="assets/md_close.png" alt=""><img id="xS" src="assets/ic_s.png" alt=""><img id="xBadge" src="assets/ic_badge.png" alt=""><img id="xTxt" src="assets/md_text.png" alt=""></div>
         </div>
@@ -409,14 +445,11 @@
         <div class="hot" data-scr="1" data-go="9"  style="left:457px;top:274px;width:280px;height:280px"></div>
         <div class="hot" data-scr="2" data-go="8"  style="left:72px;top:48px;width:52px;height:52px"></div>
         <div class="hot" data-scr="2" data-tm="3" data-go="10" style="left:984px;top:262px;width:52px;height:52px"></div>
-        <div class="hot" data-scr="2" data-tm="0" data-go="10" style="left:774px;top:474px;width:52px;height:52px"></div>
         <div class="hot" data-scr="2" data-tm="1" data-go="10" style="left:906px;top:537px;width:52px;height:52px"></div>
         <div class="hot" data-scr="2" data-tm="2" data-go="10" style="left:1044px;top:399px;width:52px;height:52px"></div>
-        <div class="hot" data-scr="2" data-tm="0" data-go="10" style="left:695.3px;top:747px;width:58px;height:58px"></div>
         <div class="hot" data-scr="2" data-tm="1" data-go="10" style="left:468.5px;top:747px;width:58px;height:58px"></div>
         <div class="hot" data-scr="2" data-tm="2" data-go="10" style="left:211.7px;top:747px;width:58px;height:58px"></div>
         <div class="hot" data-scr="2" data-tm="3" data-go="10" style="left:867.8px;top:747px;width:58px;height:58px"></div>
-        <div class="hot" data-scr="3" data-tm="0" style="left:695.3px;top:747px;width:58px;height:58px"></div>
         <div class="hot" data-scr="3" data-tm="1" style="left:468.5px;top:747px;width:58px;height:58px"></div>
         <div class="hot" data-scr="3" data-tm="2" style="left:211.7px;top:747px;width:58px;height:58px"></div>
         <div class="hot" data-scr="3" data-tm="3" style="left:867.8px;top:747px;width:58px;height:58px"></div>
@@ -435,9 +468,14 @@
         <div class="hot" data-scr="5" data-play="cM" style="left:473px;top:465px;width:64px;height:64px"></div>
         <div class="hot" data-scr="5" data-go="14" style="left:810px;top:719px;width:311px;height:52px;border-radius:26px"></div>
         <div class="hot" data-scr="6" data-go="15" data-anim="1" style="left:72px;top:48px;width:52px;height:52px"></div>
-        <div class="hot" data-scr="6" data-go="13" style="left:132px;top:48px;width:52px;height:52px"></div>
+        <div class="hot" data-scr="6" data-back="1" style="left:132px;top:48px;width:52px;height:52px"></div>
+        <div class="hot" data-scr="6" data-memo="1" data-ifmd="0" style="left:72px;top:460px;width:434px;height:204px;border-radius:24px"></div>
+        <div class="hot" data-scr="6" data-go="25" data-ifmd="0" style="left:75px;top:747px;width:58px;height:58px"></div>
+        <div class="hot" data-scr="16" data-go="15" style="left:72px;top:48px;width:52px;height:52px"></div>
+        <div class="hot" data-scr="16" data-md="0" data-go="14" style="left:984px;top:262px;width:52px;height:52px"></div>
+        <div class="hot" data-scr="16" data-md="0" data-go="14" style="left:867.8px;top:747px;width:58px;height:58px"></div>
         <div class="hot" data-scr="6" data-play="cR" style="left:810px;top:364px;width:64px;height:64px"></div>
-        <div class="hot" data-scr="7" data-md="0" data-go="14" style="left:876px;top:491px;width:246px;height:196px;border-radius:24px"></div>
+        <div class="hot" data-scr="7" data-md="0" data-go="25" style="left:876px;top:491px;width:246px;height:196px;border-radius:24px"></div>
         <div class="hot" data-scr="7" data-go="9" data-only="1" style="left:72px;top:211px;width:245px;height:196px;border-radius:24px"></div>
         <div class="hot" data-scr="7" data-go="11" style="left:535px;top:747px;width:60px;height:52px;border-radius:26px"></div>
         <div class="hot" data-scr="8" data-go="17" style="left:1066px;top:68px;width:52px;height:44px;border-radius:22px"></div>
@@ -445,11 +483,11 @@
         <div class="hot" data-scr="9" data-go="18" style="left:550px;top:234px;width:132px;height:132px"></div>
         <div class="hot" data-scr="9" data-go="21" style="left:654px;top:747px;width:60px;height:52px;border-radius:26px"></div>
         <div class="hot nohint" data-scr="10" data-go="17" style="left:0;top:0;width:1194px;height:834px;border-radius:0"></div>
-        <div class="hot nohint" data-scr="10" data-go="19" style="left:457px;top:205px;width:280px;height:280px"></div>
-        <div class="hot" data-scr="10" data-go="19" style="left:441.5px;top:658px;width:311px;height:52px;border-radius:26px"></div>
+        <div class="hot nohint" data-scr="10" data-go="19" style="left:457px;top:277px;width:280px;height:280px"></div>
+        <div class="hot" data-scr="10" data-go="19" style="left:441.5px;top:706px;width:311px;height:52px;border-radius:26px"></div>
         <div class="hot" data-scr="11" data-go="20" style="left:72px;top:48px;width:52px;height:52px"></div>
         <div class="hot" data-scr="11" data-play="cX" style="left:810px;top:364px;width:64px;height:64px"></div>
-        <div class="hot" data-scr="12" data-go="22" style="left:72px;top:321px;width:331px;height:390px;border-radius:25px"></div>
+        <div class="hot" data-scr="12" data-go="22" style="left:72px;top:275px;width:331px;height:390px;border-radius:25px"></div>
         <div class="hot" data-scr="12" data-go="20" style="left:513px;top:747px;width:60px;height:52px;border-radius:26px"></div>
         <div class="hot" data-scr="13" data-go="21" style="left:72px;top:56px;width:52px;height:52px"></div>
         <div class="hot" data-scr="13" data-go="23" style="left:972px;top:167px;width:134px;height:42px;border-radius:10px"></div>
@@ -519,10 +557,12 @@ const S = [
   { name: '태블릿 · 성미산 둘레 꽃길 (담을 수 있는 순간)', tab: 13 },
   { name: '태블릿 · 성미산 둘레 꽃길 (예상 고비구간)',    tab: 14 },
   { name: '태블릿 · 글라스로 길을 보냄',                tab: 15 },
+  /* 시나리오 2의 마지막: 목록에서 10월 15일 카드를 누르면 그날 러닝의 전체 보기가 열린다 */
+  { name: '태블릿 · 민들레가 막 피던 날 (전체 보기)',     tab: 16 },
 ];
-const ORD = { 1: [0,1,2,3,4,5,6,7,9,10], 2: [11,12,13,14,15], 3: [16,17,18,19,20,21,22,23,24] };
+const ORD = { 1: [0,1,2,3,4,5,6,7,9,10], 2: [11,12,13,14,15,25], 3: [16,17,18,19,20,21,22,23,24] };
 let ORDER = ORD[1];      // 다음/이전이 밟는 순서 (8은 뒤로가기용 홈)
-let cur = 0, busy = false, timers = [], raf = 0;
+let cur = 0, from = 0, busy = false, timers = [], raf = 0;
 
 const fmt = s => { s = Math.round(s); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); };
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
@@ -574,7 +614,7 @@ function apply(i) {
   const s = S[i];
   $('glass').classList.toggle('off', s.tab !== undefined);
   $('tabletWrap').classList.toggle('off', s.tab === undefined);
-  if (s.tab !== undefined) { if (s.tab === 4 && !s.card) setMD(0); if (s.tab <= 1) setTM(3); setTab(s.tab, s.card); return; }
+  if (s.tab !== undefined) { if ((s.tab === 4 && !s.card) || s.tab === 16) setMD(0); if (s.tab <= 1) setTM(3); setTab(s.tab, s.card); return; }
   showVideo(s.v); seek(V[s.v], s.t);
   V.forEach(v => v.classList.toggle('blur', !!s.blur));
   tog('hud', s.hud !== 0);
@@ -582,7 +622,7 @@ function apply(i) {
   setCard(s.card || 0);
   tog('route', s.route); tog('spot', s.spot); tog('spotLabel', s.spot); spotM(150);
   tog('light', s.light); tog('past', s.past); tog('pastLabel', s.past);
-  $('ring1').classList.remove('show'); $('ring2').classList.remove('show');
+  $('ring1').classList.remove('show', 'fit'); $('ring2').classList.remove('show', 'fit');
   $('bead').className = 'abs';
   tog('end', s.end); $('end').classList.toggle('show', !!s.end);
 }
@@ -593,6 +633,8 @@ function setTab(k, card) {
   $('s2').classList.toggle('on', k === 2 || k === 3);   // 펼침 화면 아래에 깔려서 구슬 타임라인이 같은 자리에 남는다
   $('s3').classList.toggle('on', k === 3);
   for (let j = 0; j < 4; j++) $('m' + j).classList.toggle('on', k === 4 + j);
+  $('s2b').classList.toggle('on', k === 16); $('mMenu').classList.remove('open');
+  if (k === 6) setMemo();
   $('mCard').classList.toggle('off', !card);
   ['cM', 'cR', 'cD', 'cX'].forEach(id => { const c = $(id); c.querySelectorAll('video').forEach(v => { v.pause(); try { v.currentTime = +(v.dataset.t0 ?? c.dataset.t0) || 0; } catch (e) {} }); c.classList.remove('playing'); });
   if (k >= 4 && k <= 7) MV.forEach(v => { v.preload = 'auto'; });
@@ -600,7 +642,7 @@ function setTab(k, card) {
   setHots(k === 4 && card ? 4.5 : k);
   $('clip').classList.remove('on'); $('vc').pause();
   if (k <= 1) setHome(k === 1);
-  if (k >= 8) setX(k); else $('x').classList.remove('on');
+  if (k >= 8 && k <= 15) setX(k); else $('x').classList.remove('on');
 }
 /* 같은 자리(망원 언덕 끝 돌담)를 지나간 네 날. 10.15 민들레 → 10.26 하얗게 변함 → 11.19 날아감 → 11.29 그 자리에 데이지. 10.15와 11.29는 Figma 화면 내용 그대로, 10.26과 11.19의 글과 영상은 자리 채움용 예시 */
 const MD = [
@@ -625,6 +667,18 @@ function fillMD(fade) {
   rv.style.cssText = d.zoom ? ZOOM : '';
   rv.pause(); cr.classList.remove('playing'); try { rv.currentTime = +cr.dataset.t0 || 0; } catch (e) {}
   for (let i = 0; i < 4; i++) $('mb' + i).classList.toggle('sel', i === mD);
+  $('tsR').src = 'assets/' + ['ts_d0', 'ts_d1', 'ts_d2', 'ts3'][mD] + '.webp'; $('tlR').src = 'assets/' + (mD === 3 ? 'tl_strip2' : 'tl_1015') + '.webp';      // 아래 타임라인에서 그날 그 자리의 구슬이 골라진 모습
+  setMemo();
+}
+/* 메모: 비어 있으면 안내 문구가 보이고, 10월 15일 장면은 메모 칸을 누르면 글이 한 글자씩 써진다 */
+const MEMO_PH = '그날의 기억을 더 정리해 보세요';
+let memoTok = 0;
+function setMemo() { memoTok++; const m = $('rMemo'), d = MD[mD], blank = mD === 0 || !d.memo; m.classList.toggle('ph', blank); m.textContent = blank ? MEMO_PH : d.memo; }
+function typeMemo() {
+  const m = $('rMemo'), t = MD[0].memo, tok = ++memoTok; if (mD !== 0 || !m.classList.contains('ph')) return;
+  m.classList.remove('ph'); m.innerHTML = '<span></span><span class="caret"></span>'; const sp = m.firstChild; let i = 0;
+  const step = () => { if (tok !== memoTok) return; sp.textContent = t.slice(0, ++i); if (i < t.length) setTimeout(step, 45 + (t[i - 1] === ' ' ? 70 : 0)); else setTimeout(() => { if (tok === memoTok) m.textContent = t; }, 1400); };
+  setTimeout(step, 350);
 }
 /* 날짜를 바꾼다. fade면 내용이 잠깐 옅어졌다가 바뀐다 (모달 안에서 왼쪽 구슬을 눌렀을 때) */
 function setMD(i, fade) {
@@ -672,12 +726,14 @@ function setTM(i, fade) {
 const XS = { 8: 'x-time', 9: 'x-elem', 10: 'x-peek', 11: 'x-open', 12: 'x-list', 13: 'x-det', 14: 'x-det', 15: 'x-sent' };
 function setX(k) { $('xMenu').classList.remove('open'); const x = $('x'), g = k === 14 || (k === 15 && x.classList.contains('x-g')); x.className = 'scr on ' + XS[k] + (g ? ' x-g' : ''); }
 /* 아카이브 날짜 드롭다운. 기본값은 Figma 화면 그대로 9월 41개. 전체와 다른 달은 보이기만 하고 눌리지 않는다 */
-[['전체', 111], ['9월', 41], ['10월', 36], ['11월', 34]].forEach(([l, n]) => { const r = document.createElement('div'); r.innerHTML = '<b>' + l + '</b><i>· ' + n + '개</i>'; const on = l === '9월'; r.classList.toggle('sel', on); r.classList.toggle('dis', !on);
-  r.onclick = e => { e.stopPropagation(); if (on) $('xMenu').classList.remove('open'); }; $('xMenu').appendChild(r); });
-$('xDate').onclick = e => { e.stopPropagation(); $('xMenu').classList.toggle('open'); };
-document.addEventListener('click', () => $('xMenu').classList.remove('open'));
+/* 나의 지도에도 같은 목록을 둔다. 여기는 전체가 기본값 */
+[['xMenu', 'xDate', '9월'], ['mMenu', 'mDate', '전체']].forEach(([menu, pill, cur]) => {
+  [['전체', 111], ['9월', 41], ['10월', 36], ['11월', 34]].forEach(([l, n]) => { const r = document.createElement('div'); r.innerHTML = '<b>' + l + '</b><i>· ' + n + '개</i>'; const on = l === cur; r.classList.toggle('sel', on); r.classList.toggle('dis', !on);
+    r.onclick = e => { e.stopPropagation(); if (on) $(menu).classList.remove('open'); }; $(menu).appendChild(r); });
+  $(pill).onclick = e => { e.stopPropagation(); $(menu).classList.toggle('open'); };
+  document.addEventListener('click', () => $(menu).classList.remove('open')); });
 $('vt').onclick = () => setTab(curTab === 1 ? 7 : 1);      // 단계는 그대로 두고 화면만 바꾼다
-const setHots = k => document.querySelectorAll('.hot').forEach(h => h.classList.toggle('on', +h.dataset.scr === k && (!h.dataset.only || ORDER === ORD[+h.dataset.only])));      // data-only: 그 시나리오에서만 눌린다
+const setHots = k => document.querySelectorAll('.hot').forEach(h => h.classList.toggle('on', +h.dataset.scr === k && (!h.dataset.only || ORDER === ORD[+h.dataset.only]) && (!h.dataset.ifmd || +h.dataset.ifmd === mD)));      // data-only: 그 시나리오에서만 눌린다
 
 /* 홈 구슬: Figma 홈뷰(213:3966)의 위치 그대로 */
 const HB = [[537,188,99],[671,262,86],[788,538,86],[295,375,86],[390,581,86],[702,384,128],[611,511,96],[470,511,90],[412,292,83],[329,456,93],[822,354,93],[671,588,93],[781,251,93],[412,375,93],[397,198,93]];
@@ -777,17 +833,19 @@ const FWD = {
         later(() => $('ring2').classList.add('show'), 350);       // 노란 원이 한 바퀴 그려진 다음
         setHud(2.6, 1489, 152, '부담');
         v.playbackRate = RATE; v.play().catch(() => {});
-        later(() => {                                             // 구슬이 나타난다
+        later(() => { $('ring1').classList.add('fit'); $('ring2').classList.add('fit'); }, 2300);      // 다 그려진 원이 구슬 크기로 오므라든다
+        later(() => {                                             // 그 자리에서 구슬이 맺힌다
           $('ring1').classList.remove('show'); $('ring2').classList.remove('show');
           $('bead').classList.add('show'); setCard(5); setHud(2.6, 1492, 148, '회복');
-        }, 2300);
-        later(() => { $('bead').classList.add('fly'); tog('light', 0); }, 4900);
-        later(() => { setCount(7, true); busy = false; update(); }, 5300);     // 위에서 뿅 나타난다
-        later(() => setCard(0), 5900);
+        }, 2800);
+        later(() => { $('ring1').classList.remove('fit'); $('ring2').classList.remove('fit'); }, 3400);
+        later(() => { $('bead').classList.add('fly'); tog('light', 0); }, 5000);
+        later(() => { setCount(7, true); busy = false; update(); }, 5400);     // 위에서 뿅 나타난다
+        later(() => setCard(0), 5950);
         later(() => {                                             // 조금 더 달린 다음 러닝이 끝난다
           if (!V[4].duration) { go(5, true); return; }          // cut_after.mp4가 아직 없으면 바로 끝 화면
           runCut(4, { dist: 5.1, sec: 2872, bpm: 141, st: '회복' }, { dist: 5.2, sec: 2882, bpm: 136, st: '여유' }, { stAt: .7, slow: 2.4 }, () => go(5, true));
-        }, 6400); },
+        }, 6450); },
   15() { busy = true; $('glass').classList.add('off'); $('tabletWrap').classList.remove('off');      // 그날의 러닝이 목록의 10월 15일 카드로 접혀 들어간다
         $('m2').classList.add('shrink'); setTab(7);
         later(() => { $('m2').classList.remove('shrink'); busy = false; update(); }, 750); },
@@ -810,6 +868,7 @@ const FWD = {
 
 function go(i, animate) {
   stopAll();
+  from = cur;
   if (animate && FWD[i]) {
     cur = i; FWD[i]();
   } else { cur = i; apply(i); }
@@ -848,7 +907,9 @@ function update() {
 
 $('bS1').onclick = () => setScenario(1); $('bS2').onclick = () => setScenario(2); $('bS3').onclick = () => setScenario(3);
 $('bNext').onclick = next; $('bPrev').onclick = prev; $('bTap').onclick = tap;
-document.querySelectorAll('.hot').forEach(h => h.onclick = () => { if (h.dataset.view) { setTab(+h.dataset.view); return; }      // 홈의 구슬 보기 ↔ 목록 보기 전환: 단계는 그대로 두고 화면만 바꾼다
+document.querySelectorAll('.hot').forEach(h => h.onclick = () => { if (h.dataset.view) { setTab(+h.dataset.view); return; }
+  if (h.dataset.memo) { typeMemo(); return; }
+  if (h.dataset.back) { go(from === 25 ? 25 : 13, false); return; }      // 전체 보기에서 들어왔으면 전체 보기로, 아니면 장면 모달로 돌아간다      // 홈의 구슬 보기 ↔ 목록 보기 전환: 단계는 그대로 두고 화면만 바꾼다
   if (h.dataset.tm !== undefined) { if (!h.dataset.go) { if (+h.dataset.tm !== tM) setTM(+h.dataset.tm, true); return; } setTM(+h.dataset.tm); }
   if (h.dataset.md !== undefined) { if (!h.dataset.go) { if (+h.dataset.md !== mD) setMD(+h.dataset.md, true); return; } setMD(+h.dataset.md); }
   if (h.dataset.play === '1') playClip(); else if (h.dataset.play) playS(h.dataset.play); else go(+h.dataset.go, !!h.dataset.anim); });
