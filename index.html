@@ -637,7 +637,7 @@ function setMD(i, fade) {
 const TM = [
   { title: '숲길에서 만난 러너들', time: '오후 4:58', where: '1.9km 지점 | 망원 한강공원', state: '141bpm | 몰입구간', chips: ['나무', '직접 간직한 순간'], memo: '', v: 'tm_forest.mp4' },
   { title: '달리다 마주친 노을',   time: '오후 4:49', where: '0.9km 지점 | 망원 한강공원', state: '138bpm | 몰입구간', chips: ['하늘', '직접 간직한 순간'], memo: '', v: 'tm_sunset.mp4' },
-  { title: '잔디밭의 강아지들',    time: '오후 4:43', where: '0.3km 지점 | 망원 한강공원', state: '118bpm | 여유구간', chips: ['동물', '직접 간직한 순간'], memo: '', v: 'tm_dog.mp4' },
+  { title: '산책 나온 강아지들',   time: '오후 4:43', where: '0.3km 지점 | 망원 한강공원', state: '118bpm | 여유구간', chips: ['동물', '직접 간직한 순간'], memo: '', v: 'tm_dog.mp4' },
   { title: '바위 틈에 핀 데이지',  time: '오후 5:06', where: '2.6km 지점 | 망원 한강공원, 언덕 끝 돌담', state: '152bpm | 부담구간', chips: ['꽃', '직접 간직한 순간'], memo: '"언덕 넘자마자 보여서 힘든 게 싹 잊혔다"', v: 'cut2.mp4', zoom: 1 },
 ];
 const DV = TM.map(d => { const v = document.createElement('video'); v.src = 'assets/' + d.v; v.muted = true; v.playsInline = true; v.preload = 'metadata'; if (d.zoom) { v.style.cssText = ZOOM; v.dataset.t0 = '0.9'; } $('cD').prepend(v); return v; });
