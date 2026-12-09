@@ -783,7 +783,7 @@ document.querySelectorAll('.hot').forEach(h => h.onclick = () => { if (h.dataset
   if (h.dataset.md !== undefined) { if (!h.dataset.go) { if (+h.dataset.md !== mD) setMD(+h.dataset.md, true); return; } setMD(+h.dataset.md); }
   if (h.dataset.play === '1') playClip(); else if (h.dataset.play) playS(h.dataset.play); else go(+h.dataset.go, !!h.dataset.anim); });
 document.addEventListener('keydown', e => {
-  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); }
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.code === 'Space') { e.preventDefault(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); next(); }
   else if (e.key === 'ArrowLeft') prev();
   else if (e.key === 't' || e.key === 'T' || e.key === 'ㅅ') tap();
   else if (e.key === 'r' || e.key === 'R' || e.key === 'ㄱ') go(ORDER[0], false);
@@ -793,6 +793,9 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'g' || e.key === 'G' || e.key === 'ㅎ') document.body.classList.toggle('hints');
   else if (e.key === 'h' || e.key === 'H' || e.key === 'ㅗ') { document.body.classList.toggle('nobar'); fit(); }
 });
+/* 아래 막대의 버튼을 누른 뒤에도 스페이스바가 그 버튼을 다시 누르지 않고 다음 단계로 가게 한다 */
+document.addEventListener('keyup', e => { if (e.key === ' ' || e.code === 'Space') e.preventDefault(); });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b) b.blur(); });
 function fit() {
   const bar = document.body.classList.contains('nobar') ? 0 : 56;
   const s = Math.min(innerWidth / 1920, (innerHeight - bar) / 1080);
