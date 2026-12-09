@@ -194,6 +194,7 @@
   /* 아카이브 날짜 드롭다운: 알약 안의 글자만 덮어 쓰고(화살표는 원본 그대로), 누르면 아래로 목록이 열린다 */
   #xDate { left: 817.5px; top: 60px; width: 171.5px; height: 52px; border-radius: 26px; cursor: pointer; z-index: 5; }
   #xDate .in { position: absolute; left: 12px; top: 8px; width: 118px; height: 36px; padding-left: 8px; background: #F9F9FB; display: flex; align-items: center; gap: 7px; }
+  #xDate b, #xDate i { flex: none; white-space: nowrap; }
   #xDate b { font-size: 16px; font-weight: 500; letter-spacing: -0.02em; color: #111214; }
   #xDate i { font-style: normal; height: 21px; padding: 0 9px; border-radius: 11px; background: #EFEFF2; font-size: 11.5px; line-height: 21px; color: #636366; letter-spacing: -0.02em; }
   #xMenu { left: 817.5px; top: 122px; width: 171.5px; padding: 9px; border-radius: 21px; background: #fff; box-shadow: 0 10px 30px rgba(60,66,87,.10), 0 1px 3px rgba(60,66,87,.05); z-index: 6;
@@ -202,6 +203,7 @@
   #xMenu.open { opacity: 1; visibility: visible; transform: none; transition: opacity .22s ease, transform .3s cubic-bezier(.2,.8,.2,1), visibility 0s; }
   #xMenu div { position: relative; height: 50px; padding-left: 18px; border-radius: 14px; font-size: 17.5px; line-height: 50px; font-weight: 500; letter-spacing: -0.02em; color: #6B6B70; cursor: pointer; transition: background .2s ease, color .2s ease; }
   #xMenu div.sel { background: #EFF0F4; color: #111214; }
+  #xMenu div.dis { cursor: default; }
   #xMenu div::after { content: ''; position: absolute; right: 18px; top: 20.5px; width: 9px; height: 9px; border-radius: 50%; background: #EFF653; opacity: 0; transition: opacity .2s ease; }
   #xMenu div.sel::after { opacity: 1; }
   #x.on.x-time #xDate, #x.on.x-elem #xDate, #x.on #xMenu.open { pointer-events: auto; }
@@ -370,7 +372,7 @@
           <div class="sclip" id="cR" style="left:562px;top:128px"><video src="assets/dande.mp4" muted playsinline preload="metadata"></video><div class="pbtn"></div><div class="cap">0:08</div></div></div>
         <div class="scr" id="m3"><img class="bg" src="assets/m_list.webp" alt=""></div>
         <div class="scr x-time" id="x">
-          <div id="xA"><img class="full" src="assets/a_elem.webp" alt=""><img class="full" id="xTime" src="assets/a_time.webp" alt=""><div id="xDate" style="position:absolute"><div class="in"><b id="xDateL">전체</b><i id="xDateN">41개</i></div></div><div id="xMenu" style="position:absolute"></div></div>
+          <div id="xA"><img class="full" src="assets/a_elem.webp" alt=""><img class="full" id="xTime" src="assets/a_time.webp" alt=""><div id="xDate" style="position:absolute"><div class="in"><b id="xDateL">9월</b><i id="xDateN">41개</i></div></div><div id="xMenu" style="position:absolute"></div></div>
           <img class="full" id="xPeekBg" src="assets/a_peek_bg2.webp" alt=""><img class="full" id="xPeekTx" src="assets/a_peek_tx.png" alt="">
           <img id="xOrb" src="assets/a_orb.webp" alt=""><div id="xCta">자세히 보기</div>
           <div id="xOpen"><img class="full" style="position:absolute" src="assets/t_open2.webp" alt="">
@@ -638,14 +640,11 @@ function setTM(i, fade) {
 }
 const XS = { 8: 'x-time', 9: 'x-elem', 10: 'x-peek', 11: 'x-open', 12: 'x-list', 13: 'x-det', 14: 'x-det', 15: 'x-sent' };
 function setX(k) { $('xMenu').classList.remove('open'); const x = $('x'), g = k === 14 || (k === 15 && x.classList.contains('x-g')); x.className = 'scr on ' + XS[k] + (g ? ' x-g' : ''); }
-/* 아카이브 날짜 드롭다운. 전체 41개는 Figma 화면의 숫자, 달별 개수는 합이 41이 되도록 넣은 예시 */
-const XD = [['전체', 41], ['9월', 12], ['10월', 15], ['11월', 14]];
-let xD = 0;
-function setXD(i) { xD = i; $('xDateL').textContent = XD[i][0]; $('xDateN').textContent = XD[i][1] + '개'; [...$('xMenu').children].forEach((r, j) => r.classList.toggle('sel', j === i)); }
-XD.forEach(([l], i) => { const r = document.createElement('div'); r.textContent = l; r.onclick = e => { e.stopPropagation(); setXD(i); setTimeout(() => $('xMenu').classList.remove('open'), 160); }; $('xMenu').appendChild(r); });
+/* 아카이브 날짜 드롭다운. 기본값은 Figma 화면 그대로 9월 41개. 전체와 다른 달은 보이기만 하고 눌리지 않는다 */
+['전체', '9월', '10월', '11월'].forEach(l => { const r = document.createElement('div'); r.textContent = l; const on = l === '9월'; r.classList.toggle('sel', on); r.classList.toggle('dis', !on);
+  r.onclick = e => { e.stopPropagation(); if (on) $('xMenu').classList.remove('open'); }; $('xMenu').appendChild(r); });
 $('xDate').onclick = e => { e.stopPropagation(); $('xMenu').classList.toggle('open'); };
 document.addEventListener('click', () => $('xMenu').classList.remove('open'));
-setXD(0);
 const setHots = k => document.querySelectorAll('.hot').forEach(h => h.classList.toggle('on', +h.dataset.scr === k));
 
 /* 홈 구슬: Figma 홈뷰(213:3966)의 위치 그대로 */
