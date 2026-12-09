@@ -81,7 +81,7 @@
   #ring2 { left: 1420px; top: 370px; width: 400px; height: 400px; opacity: 0; scale: .8; transition: opacity .35s ease, scale .45s cubic-bezier(.5,0,.3,1); }
   #ring2.show { opacity: 1; scale: 1; transition: opacity .2s ease; }
   #ring2 path { stroke-dashoffset: 100; transition: stroke-dashoffset 0s .5s; }
-  #ring2.show path { stroke-dashoffset: 0; transition: stroke-dashoffset 1.5s cubic-bezier(.45,0,.2,1); }
+  #ring2.show path { stroke-dashoffset: 0; transition: stroke-dashoffset 1.9s cubic-bezier(.4,0,.3,1); }
   #bead { left: 1452px; top: 408px; width: 456px; height: 456px; transform-origin: 50% 42.1%; opacity: 0; }
   #bead.show { animation: beadIn 1s ease-out both; }                        /* 원이 오므라들며 쫀득하게 맺힌다 */
   #bead.fly { animation: beadOut .46s ease-in both; }                       /* 물방울처럼 뿅 사라진다 */
@@ -143,8 +143,11 @@
   #tTitle { left: 72px; top: 128px; } #tWhen { left: 156px; top: 233px; } #tWhere { left: 156px; top: 268px; } #tState { left: 156px; top: 302px; } #tChips { left: 156px; top: 339px; } #tMemo { left: 92px; top: 478px; }
   .sclip img.still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
   .sclip.photo img.still { display: block; } .sclip.photo .pbtn, .sclip.photo .cap { display: none; }
-  .tb { position: absolute; top: 729px; width: 84px; opacity: 0; transition: scale .45s cubic-bezier(.3,1.5,.5,1), opacity .2s ease; }      /* 타임라인에서 고른 구슬이 살짝 커진다 */
-  .tb.sel { opacity: 1; scale: 1.24; }
+  /* 타임라인: 기본은 전부 또렷하고, 하나를 고르면 나머지는 옅어지고 고른 구슬만 커지며 레몬빛 유리와 체크가 얹힌다 (Figma 315:5875 → 332:3784) */
+  #tl { position: absolute; left: 59.6px; top: 740.2px; width: 1069.7px; transition: opacity .35s ease; }
+  #s2.pick #tl { opacity: .6; -webkit-mask-image: radial-gradient(circle 34px at var(--mx, 0px) 35.8px, transparent 29px, #000 33px); mask-image: radial-gradient(circle 34px at var(--mx, 0px) 35.8px, transparent 29px, #000 33px); }
+  .ts { position: absolute; top: 676px; width: 200px; opacity: 0; scale: .72; transition: scale .45s cubic-bezier(.3,1.5,.5,1), opacity .25s ease; pointer-events: none; }
+  .ts.sel { opacity: 1; scale: 1; }
   /* 날짜 구슬: 고르면 커지고 레몬빛 유리로 또렷해지며 글자가 진해진다. 나머지는 작고 반투명 (Figma 332:1181) */
   .mb { position: absolute; left: 42px; width: 92px; height: 92px; transform-origin: 0 50%; scale: .783; transition: scale .5s cubic-bezier(.3,1.4,.5,1); }
   .mb.sel { scale: 1; }
@@ -334,7 +337,7 @@
           <div class="stat num" id="stCad" style="right:72px;top:337px">160</div>
           <div class="stat num" id="stMom" style="right:72px;top:431px">7</div>
         </div>
-        <div class="scr" id="s2"><img class="bg" src="assets/t_detail2.webp" alt=""><img class="tb" id="tb0" src="assets/tb0.png" style="left:126px" alt=""><img class="tb" id="tb1" src="assets/tb1.png" style="left:292px" alt=""><img class="tb" id="tb2" src="assets/tb2.png" style="left:548px" alt=""></div>
+        <div class="scr" id="s2"><img class="bg" src="assets/t_detail3.webp" alt=""><img id="tl" src="assets/tl_strip.webp" alt=""><img class="ts" id="ts0" src="assets/ts0.webp" style="left:624.3px" alt=""><img class="ts" id="ts1" src="assets/ts1.webp" style="left:397.5px" alt=""><img class="ts" id="ts2" src="assets/ts2.webp" style="left:140.7px" alt=""><img class="ts" id="ts3" src="assets/ts3.webp" style="left:796.8px" alt=""></div>
         <div class="scr" id="s3"><img class="bg" src="assets/t_open_blank.webp" alt="">
           <div class="dt" id="tDt"><div class="ttl" id="tTitle"></div><div id="tWhen"></div><div id="tWhere"></div><div id="tState"></div><div class="chips" id="tChips"></div><div id="tMemo"></div></div>
           <div class="sclip" id="cD" data-t0="0.9" data-rate="0.5" data-dur="3000" style="left:562px;top:128px"><video src="assets/cut2.mp4" muted playsinline preload="metadata" style="object-position:86% 55%;transform:scale(2.1);transform-origin:86% 55%"></video><img class="still" id="tStill" alt=""><div class="pbtn"></div><div class="cap">0:08</div></div></div>
@@ -368,14 +371,14 @@
         <div class="hot" data-scr="2" data-tm="0" data-go="10" style="left:774px;top:474px;width:52px;height:52px"></div>
         <div class="hot" data-scr="2" data-tm="1" data-go="10" style="left:906px;top:537px;width:52px;height:52px"></div>
         <div class="hot" data-scr="2" data-tm="2" data-go="10" style="left:1044px;top:399px;width:52px;height:52px"></div>
-        <div class="hot" data-scr="2" data-tm="0" data-go="10" style="left:139px;top:742px;width:58px;height:58px"></div>
-        <div class="hot" data-scr="2" data-tm="1" data-go="10" style="left:305px;top:742px;width:58px;height:58px"></div>
-        <div class="hot" data-scr="2" data-tm="2" data-go="10" style="left:561px;top:742px;width:58px;height:58px"></div>
-        <div class="hot" data-scr="2" data-tm="3" data-go="10" style="left:736px;top:743px;width:58px;height:58px"></div>
-        <div class="hot" data-scr="3" data-tm="0" style="left:139px;top:742px;width:58px;height:58px"></div>
-        <div class="hot" data-scr="3" data-tm="1" style="left:305px;top:742px;width:58px;height:58px"></div>
-        <div class="hot" data-scr="3" data-tm="2" style="left:561px;top:742px;width:58px;height:58px"></div>
-        <div class="hot" data-scr="3" data-tm="3" style="left:736px;top:743px;width:58px;height:58px"></div>
+        <div class="hot" data-scr="2" data-tm="0" data-go="10" style="left:695.3px;top:747px;width:58px;height:58px"></div>
+        <div class="hot" data-scr="2" data-tm="1" data-go="10" style="left:468.5px;top:747px;width:58px;height:58px"></div>
+        <div class="hot" data-scr="2" data-tm="2" data-go="10" style="left:211.7px;top:747px;width:58px;height:58px"></div>
+        <div class="hot" data-scr="2" data-tm="3" data-go="10" style="left:867.8px;top:747px;width:58px;height:58px"></div>
+        <div class="hot" data-scr="3" data-tm="0" style="left:695.3px;top:747px;width:58px;height:58px"></div>
+        <div class="hot" data-scr="3" data-tm="1" style="left:468.5px;top:747px;width:58px;height:58px"></div>
+        <div class="hot" data-scr="3" data-tm="2" style="left:211.7px;top:747px;width:58px;height:58px"></div>
+        <div class="hot" data-scr="3" data-tm="3" style="left:867.8px;top:747px;width:58px;height:58px"></div>
         <div class="hot" data-scr="3" data-go="9"  style="left:72px;top:48px;width:52px;height:52px"></div>
         <div class="hot" data-scr="3" data-play="cD" style="left:810px;top:364px;width:64px;height:64px"></div>
         <div class="hot" data-scr="4" data-go="12" style="left:296px;top:280px;width:68px;height:134px;border-radius:34px"></div>
@@ -541,7 +544,7 @@ function apply(i) {
   tog('end', s.end); $('end').classList.toggle('show', !!s.end);
 }
 function setTab(k, card) {
-  curTab = k; for (let i = 0; i < 3; i++) $('tb' + i).classList.toggle('sel', k === 3 && i === tM);
+  curTab = k; markTL();
   $('sH').classList.toggle('on', k <= 1);
   $('s2').classList.toggle('on', k === 2 || k === 3);   // 펼침 화면 아래에 깔려서 구슬 타임라인이 같은 자리에 남는다
   $('s3').classList.toggle('on', k === 3);
@@ -583,24 +586,26 @@ function setMD(i, fade) {
 }
 /* 오늘 러닝 타임라인의 사진 구슬 네 개. 데이지는 Figma 화면 내용 그대로, 나머지 셋은 사진만 Figma 구슬의 원본이고 글은 자리 채움용 예시 */
 const TM = [
-  { title: '숲길에서 만난 러너들', time: '오후 4:43', where: '0.3km 지점 | 망원 한강공원', state: '118bpm | 여유구간', chips: ['나무', '직접 간직한 순간'], memo: '', img: 'ph_forest.jpg' },
+  { title: '숲길에서 만난 러너들', time: '오후 4:58', where: '1.9km 지점 | 망원 한강공원', state: '141bpm | 몰입구간', chips: ['나무', '직접 간직한 순간'], memo: '', img: 'ph_forest.jpg' },
   { title: '달리다 마주친 노을',   time: '오후 4:49', where: '0.9km 지점 | 망원 한강공원', state: '138bpm | 몰입구간', chips: ['하늘', '직접 간직한 순간'], memo: '', img: 'ph_sunset.jpg' },
-  { title: '잔디밭의 강아지들',    time: '오후 4:58', where: '1.9km 지점 | 망원 한강공원', state: '141bpm | 몰입구간', chips: ['동물', '직접 간직한 순간'], memo: '', img: 'ph_dog.jpg' },
+  { title: '잔디밭의 강아지들',    time: '오후 4:43', where: '0.3km 지점 | 망원 한강공원', state: '118bpm | 여유구간', chips: ['동물', '직접 간직한 순간'], memo: '', img: 'ph_dog.jpg' },
   { title: '바위 틈에 핀 데이지',  time: '오후 5:06', where: '2.6km 지점 | 망원 한강공원, 언덕 끝 돌담', state: '152bpm | 부담구간', chips: ['꽃', '직접 간직한 순간'], memo: '"언덕 넘자마자 보여서 힘든 게 싹 잊혔다"' },
 ];
 let tM = 3, tmTimer = 0, curTab = -1;
+const TX = [724.3, 497.5, 240.7, 896.8];     // 타임라인 사진 구슬의 가운데 x (숲, 노을, 강아지, 데이지)
+function markTL() { const on = curTab === 3; $('s2').classList.toggle('pick', on); $('tl').style.setProperty('--mx', (TX[tM] - 59.6) + 'px'); for (let i = 0; i < 4; i++) $('ts' + i).classList.toggle('sel', on && i === tM); }
 function fillTM() {
   const d = TM[tM], c = $('cD');
   $('tTitle').textContent = d.title; $('tWhen').textContent = d.time; $('tWhere').textContent = d.where; $('tState').textContent = d.state; $('tMemo').textContent = d.memo;
   $('tChips').innerHTML = d.chips.map(x => '<span>' + x + '</span>').join('');
   c.classList.toggle('photo', !!d.img); if (d.img) $('tStill').src = 'assets/' + d.img;
-  for (let i = 0; i < 3; i++) $('tb' + i).classList.toggle('sel', curTab === 3 && i === tM);
+  markTL();
 }
 function setTM(i, fade) {
   clearTimeout(tmTimer); tM = i;
   if (!fade) { $('tDt').classList.remove('sw'); $('cD').style.opacity = 1; fillTM(); return; }
   $('tDt').classList.add('sw'); $('cD').style.opacity = 0;
-  for (let k = 0; k < 3; k++) $('tb' + k).classList.toggle('sel', k === tM);
+  markTL();
   tmTimer = setTimeout(() => { fillTM(); $('tDt').classList.remove('sw'); $('cD').style.opacity = 1; }, 220);
 }
 const XS = { 8: 'x-time', 9: 'x-elem', 10: 'x-peek', 11: 'x-open', 12: 'x-list', 13: 'x-det', 14: 'x-det', 15: 'x-sent' };
@@ -698,7 +703,7 @@ const FWD = {
         $('tapMark').classList.remove('go'); void $('tapMark').offsetWidth; $('tapMark').classList.add('go');
         tog('past', 0); tog('pastLabel', 0); setCard(4);
         $('ring1').classList.add('show');                         // 흰 원이 잡히고
-        later(() => $('ring2').classList.add('show'), 600);       // 노란 원이 한 바퀴 그려진 다음
+        later(() => $('ring2').classList.add('show'), 350);       // 노란 원이 한 바퀴 그려진 다음
         setHud(2.6, 1489, 152, '부담');
         v.playbackRate = RATE; v.play().catch(() => {});
         later(() => {                                             // 구슬이 나타난다
@@ -708,10 +713,12 @@ const FWD = {
         later(() => { $('bead').classList.add('fly'); tog('light', 0); }, 4900);
         later(() => { setCount(4, true); busy = false; update(); }, 5300);     // 위에서 뿅 나타난다
         later(() => setCard(0), 5900);
+        later(() => tog('hud', 0), 6000);                         // 화면 정보가 잠깐 사라졌다가, 시간이 흐른 뒤의 장면에서 구슬 7개가 이미 쌓인 채로 다시 나타난다
         later(() => {                                             // 조금 더 달린 다음 러닝이 끝난다
           if (!V[4].duration) { go(5, true); return; }          // cut_after.mp4가 아직 없으면 바로 끝 화면
-          runCut(4, { dist: 5.1, sec: 2872, bpm: 141, st: '회복' }, { dist: 5.2, sec: 2882, bpm: 136, st: '여유' }, { stAt: .7, slow: 2.4, ui: [[.14, () => setCount(5, true)], [.4, () => setCount(6, true)], [.66, () => setCount(7, true)]] }, () => go(5, true));
-        }, 6400); },
+          setCount(7); tog('hud', 1);
+          runCut(4, { dist: 5.1, sec: 2872, bpm: 141, st: '회복' }, { dist: 5.2, sec: 2882, bpm: 136, st: '여유' }, { stAt: .7, slow: 2.4 }, () => go(5, true));
+        }, 7000); },
   15() { busy = true; $('glass').classList.add('off'); $('tabletWrap').classList.remove('off');      // 그날의 러닝이 목록의 10월 15일 카드로 접혀 들어간다
         $('m2').classList.add('shrink'); setTab(7);
         later(() => { $('m2').classList.remove('shrink'); busy = false; update(); }, 750); },
