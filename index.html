@@ -139,9 +139,10 @@
   #vt .ib { fill: #74747A; } #vt .ig { fill: #CACBD0; }
   #vt.list .ib { fill: #D9D9DC; } #vt.list .ig { fill: #74747A; }
   /* 장면 모달의 영상 네 개를 겹쳐 두고, 날짜를 바꾸면 새 영상이 이전 영상 위로 천천히 떠오른다 (깜빡임 없이) */
-  #cM video { opacity: 0; transition: opacity .5s ease; }
-  #cM video.was { opacity: 1; z-index: 1; transition: none; }
-  #cM video.on { opacity: 1; z-index: 2; }
+  #cM video, #cD video { opacity: 0; transition: opacity .5s ease; }
+  #cM video.was, #cD video.was { opacity: 1; z-index: 1; transition: none; }
+  #cM video.on, #cD video.on { opacity: 1; z-index: 2; }
+  #cD .pbtn, #cD .cap { z-index: 3; }
   #cM .pbtn, #cM .cap { z-index: 3; }
   .dt > div { position: absolute; white-space: nowrap; letter-spacing: -0.015em; font-weight: 500; font-size: 16px; line-height: 24px; color: #111214; }
   .dt .ttl { font-size: 34px; line-height: 48px; font-weight: 600; }
@@ -376,7 +377,7 @@
         <div class="scr" id="s2"><img class="bg" src="assets/t_detail3.webp" alt=""><img id="tl" src="assets/tl_strip.webp" alt=""><img class="ts" id="ts0" src="assets/ts0.webp" style="left:624.3px" alt=""><img class="ts" id="ts1" src="assets/ts1.webp" style="left:397.5px" alt=""><img class="ts" id="ts2" src="assets/ts2.webp" style="left:140.7px" alt=""><img class="ts" id="ts3" src="assets/ts3.webp" style="left:796.8px" alt=""></div>
         <div class="scr" id="s3"><img class="bg" src="assets/t_open_blank.webp" alt="">
           <div class="dt" id="tDt"><div class="ttl" id="tTitle"></div><div id="tWhen"></div><div id="tWhere"></div><div id="tState"></div><div class="chips" id="tChips"></div><div id="tMemo"></div></div>
-          <div class="sclip" id="cD" data-t0="0.9" data-rate="0.5" data-dur="3000" style="left:562px;top:128px"><video src="assets/cut2.mp4" muted playsinline preload="metadata" style="object-position:86% 55%;transform:scale(2.1);transform-origin:86% 55%"></video><img class="still" id="tStill" alt=""><div class="pbtn"></div><div class="cap">0:08</div></div></div>
+          <div class="sclip" id="cD" data-t0="0.9" data-rate="0.5" data-dur="3000" style="left:562px;top:128px"><div class="pbtn"></div><div class="cap">0:08</div></div></div>
         <div class="scr" id="m0"><img class="bg" src="assets/m_map.webp" alt=""><img id="mCard" class="off" src="assets/m_card.webp" alt=""></div>
         <div class="scr" id="m1"><img class="bg" src="assets/m_modal_blank.webp" alt="">
           <div class="mb" id="mb0" style="top:69px"><img class="bo" src="assets/db0_off.webp" alt=""><img class="bs" src="assets/db0_on.webp" alt=""><span class="num">10.15</span></div><div class="mb" id="mb1" style="top:186.5px"><img class="bo" src="assets/db1_off.webp" alt=""><img class="bs" src="assets/db1_on.webp" alt=""><span class="num">10.26</span></div><div class="mb" id="mb2" style="top:285.5px"><img class="bo" src="assets/db2_off.webp" alt=""><img class="bs" src="assets/db2_on.webp" alt=""><span class="num">11.19</span></div><div class="mb" id="mb3" style="top:385.5px"><img class="bo" src="assets/db3_off.webp" alt=""><img class="bs" src="assets/db3_on.webp" alt=""><span class="num">11.29</span></div>
@@ -589,7 +590,8 @@ function setTab(k, card) {
   for (let j = 0; j < 4; j++) $('m' + j).classList.toggle('on', k === 4 + j);
   $('mCard').classList.toggle('off', !card);
   ['cM', 'cR', 'cD', 'cX'].forEach(id => { const c = $(id); c.querySelectorAll('video').forEach(v => { v.pause(); try { v.currentTime = +(v.dataset.t0 ?? c.dataset.t0) || 0; } catch (e) {} }); c.classList.remove('playing'); });
-  if (k >= 4 && k <= 7) MV.forEach(v => { v.preload = 'auto'; });      // 시나리오 2에 들어오면 네 날의 영상을 미리 받아 둔다
+  if (k >= 4 && k <= 7) MV.forEach(v => { v.preload = 'auto'; });
+  if (k === 2 || k === 3) DV.forEach(v => { v.preload = 'auto'; });      // 시나리오 2에 들어오면 네 날의 영상을 미리 받아 둔다
   setHots(k === 4 && card ? 4.5 : k);
   $('clip').classList.remove('on'); $('vc').pause();
   if (k <= 1) setHome(k === 1);
@@ -633,27 +635,34 @@ function setMD(i, fade) {
 }
 /* 오늘 러닝 타임라인의 사진 구슬 네 개. 데이지는 Figma 화면 내용 그대로, 나머지 셋은 사진만 Figma 구슬의 원본이고 글은 자리 채움용 예시 */
 const TM = [
-  { title: '숲길에서 만난 러너들', time: '오후 4:58', where: '1.9km 지점 | 망원 한강공원', state: '141bpm | 몰입구간', chips: ['나무', '직접 간직한 순간'], memo: '', img: 'ph_forest.jpg' },
-  { title: '달리다 마주친 노을',   time: '오후 4:49', where: '0.9km 지점 | 망원 한강공원', state: '138bpm | 몰입구간', chips: ['하늘', '직접 간직한 순간'], memo: '', img: 'ph_sunset.jpg' },
-  { title: '잔디밭의 강아지들',    time: '오후 4:43', where: '0.3km 지점 | 망원 한강공원', state: '118bpm | 여유구간', chips: ['동물', '직접 간직한 순간'], memo: '', img: 'ph_dog.jpg' },
-  { title: '바위 틈에 핀 데이지',  time: '오후 5:06', where: '2.6km 지점 | 망원 한강공원, 언덕 끝 돌담', state: '152bpm | 부담구간', chips: ['꽃', '직접 간직한 순간'], memo: '"언덕 넘자마자 보여서 힘든 게 싹 잊혔다"' },
+  { title: '숲길에서 만난 러너들', time: '오후 4:58', where: '1.9km 지점 | 망원 한강공원', state: '141bpm | 몰입구간', chips: ['나무', '직접 간직한 순간'], memo: '', v: 'tm_forest.mp4' },
+  { title: '달리다 마주친 노을',   time: '오후 4:49', where: '0.9km 지점 | 망원 한강공원', state: '138bpm | 몰입구간', chips: ['하늘', '직접 간직한 순간'], memo: '', v: 'tm_sunset.mp4' },
+  { title: '잔디밭의 강아지들',    time: '오후 4:43', where: '0.3km 지점 | 망원 한강공원', state: '118bpm | 여유구간', chips: ['동물', '직접 간직한 순간'], memo: '', v: 'tm_dog.mp4' },
+  { title: '바위 틈에 핀 데이지',  time: '오후 5:06', where: '2.6km 지점 | 망원 한강공원, 언덕 끝 돌담', state: '152bpm | 부담구간', chips: ['꽃', '직접 간직한 순간'], memo: '"언덕 넘자마자 보여서 힘든 게 싹 잊혔다"', v: 'cut2.mp4', zoom: 1 },
 ];
+const DV = TM.map(d => { const v = document.createElement('video'); v.src = 'assets/' + d.v; v.muted = true; v.playsInline = true; v.preload = 'metadata'; if (d.zoom) { v.style.cssText = ZOOM; v.dataset.t0 = '0.9'; } $('cD').prepend(v); return v; });
 let tM = 3, tmTimer = 0, curTab = -1;
 const TX = [724.3, 497.5, 240.7, 896.8];     // 타임라인 사진 구슬의 가운데 x (숲, 노을, 강아지, 데이지)
 function markTL() { const on = curTab === 3; $('s2').classList.toggle('pick', on); $('tl').style.setProperty('--mx', (TX[tM] - 59.6) + 'px'); for (let i = 0; i < 4; i++) $('ts' + i).classList.toggle('sel', on && i === tM); }
-function fillTM() {
+function fillTM(fade) {
   const d = TM[tM], c = $('cD');
   $('tTitle').textContent = d.title; $('tWhen').textContent = d.time; $('tWhere').textContent = d.where; $('tState').textContent = d.state; $('tMemo').textContent = d.memo;
   $('tChips').innerHTML = d.chips.map(x => '<span>' + x + '</span>').join('');
-  c.classList.toggle('photo', !!d.img); if (d.img) $('tStill').src = 'assets/' + d.img;
+  if (d.zoom) { c.dataset.t0 = '0.9'; c.dataset.rate = '0.5'; c.dataset.dur = '3000'; } else { delete c.dataset.t0; delete c.dataset.rate; delete c.dataset.dur; }
+  c.classList.remove('playing');
+  DV.forEach((v, i) => { v.pause(); if (i !== tM && v.classList.contains('on') && fade) { v.classList.add('was'); setTimeout(() => v.classList.remove('was'), 520); } v.classList.toggle('on', i === tM); if (i === tM) { try { v.currentTime = +v.dataset.t0 || 0; } catch (e) {} } });
   markTL();
 }
 function setTM(i, fade) {
-  clearTimeout(tmTimer); tM = i;
-  if (!fade) { $('tDt').classList.remove('sw'); $('cD').style.opacity = 1; fillTM(); return; }
-  $('tDt').classList.add('sw'); $('cD').style.opacity = 0;
-  markTL();
-  tmTimer = setTimeout(() => { fillTM(); $('tDt').classList.remove('sw'); $('cD').style.opacity = 1; }, 220);
+  clearTimeout(tmTimer); tM = i; $('tDt').classList.remove('sw'); $('cD').style.opacity = 1;
+  document.querySelectorAll('.tmGhost').forEach(g => g.remove());
+  if (!fade) { fillTM(); return; }
+  const ids = ['tTitle', 'tWhen', 'tWhere', 'tState', 'tMemo', 'tChips'], old = ids.map(k => $(k).innerHTML);
+  fillTM(true);
+  ids.forEach((k, j) => { const el = $(k); if (el.innerHTML === old[j]) return;          // 바뀌는 글만 그 자리에서 겹쳐 넘어간다
+    const g = el.cloneNode(false); g.innerHTML = old[j]; g.classList.add('tmGhost'); el.after(g);
+    g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'ease-out', fill: 'forwards' }).onfinish = () => g.remove();
+    el.animate([{ opacity: 0 }, { opacity: 0, offset: .25 }, { opacity: 1 }], { duration: 480, easing: 'ease-out' }); });
 }
 const XS = { 8: 'x-time', 9: 'x-elem', 10: 'x-peek', 11: 'x-open', 12: 'x-list', 13: 'x-det', 14: 'x-det', 15: 'x-sent' };
 function setX(k) { $('xMenu').classList.remove('open'); const x = $('x'), g = k === 14 || (k === 15 && x.classList.contains('x-g')); x.className = 'scr on ' + XS[k] + (g ? ' x-g' : ''); }
