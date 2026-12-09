@@ -126,6 +126,19 @@
   /* 같은 자리의 날짜별 장면: 글자를 지운 바탕 위에 날짜마다 내용을 얹는다 */
   .dt { position: absolute; inset: 0; transition: opacity .22s ease; }
   .dt.sw { opacity: 0; }
+  /* 홈의 구슬 보기 ↔ 목록 보기 토글: 화면에 그려진 토글은 가리고, 흰 원이 미끄러지는 토글 하나를 두 화면 위에 같이 쓴다 */
+  .vtc { position: absolute; left: 996px; width: 137px; height: 72px; border-radius: 36px; background: #F2F3F6; box-shadow: 0 0 14px 10px #F2F3F6; }
+  #vt { position: absolute; left: 1006px; top: 64px; width: 116.5px; height: 52px; border-radius: 26px; background: #F9F9FB; box-shadow: inset 0 0 0 1.5px #fff, 0 8px 18px rgba(60,66,87,.07); z-index: 4;
+        opacity: 0; pointer-events: none; transition: opacity .4s ease; }
+  #vt.on { opacity: 1; } #vt.act { pointer-events: auto; cursor: pointer; }
+  #vt.slide { transition: opacity .4s ease, top .5s cubic-bezier(.4,0,.2,1); }
+  #vt.list { top: 74px; }
+  #vt .kn { position: absolute; left: 4px; top: 3px; width: 52px; height: 46px; border-radius: 23px; background: #fff; box-shadow: 0 2px 8px rgba(60,66,87,.08); transition: left .5s cubic-bezier(.4,0,.2,1); }
+  #vt.list .kn { left: 60px; }
+  #vt svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #vt svg g { transition: fill .4s ease; }
+  #vt .ib { fill: #74747A; } #vt .ig { fill: #CACBD0; }
+  #vt.list .ib { fill: #D9D9DC; } #vt.list .ig { fill: #74747A; }
   /* 장면 모달의 영상 네 개를 겹쳐 두고, 날짜를 바꾸면 새 영상이 이전 영상 위로 천천히 떠오른다 (깜빡임 없이) */
   #cM video { opacity: 0; transition: opacity .5s ease; }
   #cM video.was { opacity: 1; z-index: 1; transition: none; }
@@ -350,7 +363,7 @@
     <div id="tabletWrap" class="off">
       <div id="tablet">
         <div class="scr" id="sH">
-          <img class="bg" src="assets/t_home_bg.webp" alt="">
+          <img class="bg" src="assets/t_home_bg.webp" alt=""><div class="vtc" style="top:54px"></div>
           <div id="hbeads"></div>
           <img class="hc" src="assets/hc_home.webp" alt="">
           <img class="hc" id="hcA" src="assets/hc_arrive.webp" alt="">
@@ -373,7 +386,7 @@
         <div class="scr" id="m2"><img class="bg" src="assets/m_run_blank.webp" alt="">
           <div class="dt" id="rDt"><div id="rHdr"></div><div class="ttl" id="rTitle"></div><div id="rWhen"></div><div id="rWhere"></div><div id="rState"></div><div class="chips" id="rChips"></div><div id="rMemo"></div></div>
           <div class="sclip" id="cR" style="left:562px;top:128px"><video src="assets/dande.mp4" muted playsinline preload="metadata"></video><div class="pbtn"></div><div class="cap">0:08</div></div></div>
-        <div class="scr" id="m3"><img class="bg" src="assets/m_list.webp" alt=""></div>
+        <div class="scr" id="m3"><img class="bg" src="assets/m_list.webp" alt=""><div class="vtc" style="top:64px"></div></div>
         <div class="scr x-time" id="x">
           <div id="xA"><img class="full" src="assets/a_elem.webp" alt=""><img class="full" id="xTime" src="assets/a_time.webp" alt=""><div id="xDate" style="position:absolute"><div class="in"><b id="xDateL">9월</b><i id="xDateN">41개</i></div></div><div id="xMenu" style="position:absolute"></div></div>
           <img class="full" id="xPeekBg" src="assets/a_peek_bg2.webp" alt=""><img class="full" id="xPeekTx" src="assets/a_peek_tx.png" alt="">
@@ -386,12 +399,11 @@
           <div id="xDim"></div>
           <div id="xCard"><img id="xClose" src="assets/md_close.png" alt=""><img id="xS" src="assets/ic_s.png" alt=""><img id="xBadge" src="assets/ic_badge.png" alt=""><img id="xTxt" src="assets/md_text.png" alt=""></div>
         </div>
+        <div id="vt"><div class="kn"></div><svg viewBox="0 0 116.5 52"><g class="ib"><circle cx="26.5" cy="27.5" r="8.5"/><circle cx="37" cy="19" r="3.5"/></g><g class="ig"><rect x="74" y="15" width="10.5" height="10.5" rx="2"/><rect x="86" y="15" width="10.5" height="10.5" rx="2"/><rect x="74" y="27" width="10.5" height="10.5" rx="2"/><rect x="86" y="27" width="10.5" height="10.5" rx="2"/></g></svg></div>
         <div id="clip"><video id="vc" src="assets/cut2.mp4" muted playsinline preload="metadata"></video></div>
         <div class="hot" data-scr="0" data-go="7" data-anim="1"  style="left:457px;top:274px;width:280px;height:280px"></div>
         <div class="hot nohint" data-scr="1" data-go="9"  style="left:277px;top:94px;width:640px;height:640px"></div>
         <div class="hot" data-scr="1" data-go="9"  style="left:457px;top:274px;width:280px;height:280px"></div>
-        <div class="hot" data-scr="1" data-view="7" style="left:1066px;top:68px;width:52px;height:44px;border-radius:22px"></div>
-        <div class="hot" data-scr="7" data-view="1" style="left:1010px;top:78px;width:52px;height:44px;border-radius:22px"></div>
         <div class="hot" data-scr="2" data-go="8"  style="left:72px;top:48px;width:52px;height:52px"></div>
         <div class="hot" data-scr="2" data-tm="3" data-go="10" style="left:984px;top:262px;width:52px;height:52px"></div>
         <div class="hot" data-scr="2" data-tm="0" data-go="10" style="left:774px;top:474px;width:52px;height:52px"></div>
@@ -570,6 +582,7 @@ function apply(i) {
   tog('end', s.end); $('end').classList.toggle('show', !!s.end);
 }
 function setTab(k, card) {
+  { const vt = $('vt'), sl = (curTab === 1 || curTab === 7) && (k === 1 || k === 7); vt.classList.toggle('slide', sl); vt.classList.toggle('on', k <= 1 || k === 7); vt.classList.toggle('list', k === 7); vt.classList.toggle('act', k === 1 || k === 7); }
   curTab = k; markTL();
   $('sH').classList.toggle('on', k <= 1);
   $('s2').classList.toggle('on', k === 2 || k === 3);   // 펼침 화면 아래에 깔려서 구슬 타임라인이 같은 자리에 남는다
@@ -650,6 +663,7 @@ function setX(k) { $('xMenu').classList.remove('open'); const x = $('x'), g = k 
   r.onclick = e => { e.stopPropagation(); if (on) $('xMenu').classList.remove('open'); }; $('xMenu').appendChild(r); });
 $('xDate').onclick = e => { e.stopPropagation(); $('xMenu').classList.toggle('open'); };
 document.addEventListener('click', () => $('xMenu').classList.remove('open'));
+$('vt').onclick = () => setTab(curTab === 1 ? 7 : 1);      // 단계는 그대로 두고 화면만 바꾼다
 const setHots = k => document.querySelectorAll('.hot').forEach(h => h.classList.toggle('on', +h.dataset.scr === k));
 
 /* 홈 구슬: Figma 홈뷰(213:3966)의 위치 그대로 */
@@ -774,7 +788,7 @@ const FWD = {
   7() { busy = true; $('glass').classList.add('off'); $('tabletWrap').classList.remove('off');
         if (!$('sH').classList.contains('on') || !$('hb0').classList.contains('in')) setTab(0);
         setHots(-1); homeIn();
-        later(() => { setHots(1); busy = false; update(); }, 3000); },
+        later(() => { setHots(1); curTab = 1; $('vt').classList.add('act'); busy = false; update(); }, 3000); },      // 구슬이 다 펼쳐진 뒤부터 홈으로 치고 토글이 눌린다
   5() { V.forEach(v => v.pause()); if (V[4].duration) showVideo(4); V.forEach(v => v.classList.add('blur')); tog('hud', 0); setCard(0);
         $('bead').className = 'abs'; tog('end', 1);
         requestAnimationFrame(() => requestAnimationFrame(() => $('end').classList.add('show')));
