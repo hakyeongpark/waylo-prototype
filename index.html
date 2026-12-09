@@ -591,10 +591,12 @@ function setMD(i, fade) {
   clearTimeout(mdTimer); mD = i; const dt = $('mDt');
   dt.classList.remove('sw'); document.querySelectorAll('.mdGhost').forEach(g => g.remove());
   if (!fade) { fillMD(); return; }
-  const ghost = dt.cloneNode(true); ghost.id = ''; ghost.classList.add('mdGhost'); dt.after(ghost);      // 이전 글은 그 자리에서 옅어지고, 새 글이 겹쳐서 떠오른다
+  const ids = ['mRun', 'mTitle', 'mWhen', 'mWhere', 'mState', 'mChips', 'mBtn'], old = ids.map(k => $(k).innerHTML);
   fillMD(true);
-  ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease', fill: 'forwards' }).onfinish = () => ghost.remove();
-  dt.animate([{ opacity: 0 }, { opacity: 0, offset: .3 }, { opacity: 1 }], { duration: 520, easing: 'ease' });
+  ids.forEach((k, j) => { const el = $(k); if (el.innerHTML === old[j]) return;          // 바뀌는 글만 그 자리에서 겹쳐 넘어가고, 같은 글과 나머지 화면은 그대로 둔다
+    const g = el.cloneNode(false); g.innerHTML = old[j]; g.classList.add('mdGhost'); el.after(g);
+    g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'ease-out', fill: 'forwards' }).onfinish = () => g.remove();
+    el.animate([{ opacity: 0 }, { opacity: 0, offset: .25 }, { opacity: 1 }], { duration: 480, easing: 'ease-out' }); });
 }
 /* 오늘 러닝 타임라인의 사진 구슬 네 개. 데이지는 Figma 화면 내용 그대로, 나머지 셋은 사진만 Figma 구슬의 원본이고 글은 자리 채움용 예시 */
 const TM = [
