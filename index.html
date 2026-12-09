@@ -126,6 +126,11 @@
   /* 같은 자리의 날짜별 장면: 글자를 지운 바탕 위에 날짜마다 내용을 얹는다 */
   .dt { position: absolute; inset: 0; transition: opacity .22s ease; }
   .dt.sw { opacity: 0; }
+  /* 장면 모달의 영상 네 개를 겹쳐 두고, 날짜를 바꾸면 새 영상이 이전 영상 위로 천천히 떠오른다 (깜빡임 없이) */
+  #cM video { opacity: 0; transition: opacity .5s ease; }
+  #cM video.was { opacity: 1; z-index: 1; transition: none; }
+  #cM video.on { opacity: 1; z-index: 2; }
+  #cM .pbtn, #cM .cap { z-index: 3; }
   .dt > div { position: absolute; white-space: nowrap; letter-spacing: -0.015em; font-weight: 500; font-size: 16px; line-height: 24px; color: #111214; }
   .dt .ttl { font-size: 34px; line-height: 48px; font-weight: 600; }
   .dt .chips { display: flex; gap: 8px; }
@@ -149,9 +154,9 @@
   .ts { position: absolute; top: 676px; width: 200px; opacity: 0; scale: .72; transition: scale .45s cubic-bezier(.3,1.5,.5,1), opacity .25s ease; pointer-events: none; }
   .ts.sel { opacity: 1; scale: 1; }
   /* 날짜 구슬: 고르면 커지고 레몬빛 유리로 또렷해지며 글자가 진해진다. 나머지는 작고 반투명 (Figma 332:1181) */
-  .mb { position: absolute; left: 42px; width: 92px; height: 92px; transform-origin: 0 50%; scale: .783; transition: scale .5s cubic-bezier(.3,1.4,.5,1); }
+  .mb { position: absolute; left: 42px; width: 92px; height: 92px; transform-origin: 0 50%; scale: .783; transition: scale .5s cubic-bezier(.3,.9,.3,1); }
   .mb.sel { scale: 1; }
-  .mb img { position: absolute; max-width: none; transition: opacity .35s ease; }
+  .mb img { position: absolute; max-width: none; transition: opacity .5s ease; }
   .mb .bo { left: -81.8px; top: -81.8px; width: 255.6px; }
   .mb .bs { left: -54px; top: -54px; width: 200px; opacity: 0; }
   .mb.sel .bs { opacity: 1; } .mb.sel .bo { opacity: 0; }
@@ -345,7 +350,7 @@
         <div class="scr" id="m1"><img class="bg" src="assets/m_modal_blank.webp" alt="">
           <div class="mb" id="mb0" style="top:69px"><img class="bo" src="assets/db0_off.webp" alt=""><img class="bs" src="assets/db0_on.webp" alt=""><span class="num">10.15</span></div><div class="mb" id="mb1" style="top:186.5px"><img class="bo" src="assets/db1_off.webp" alt=""><img class="bs" src="assets/db1_on.webp" alt=""><span class="num">10.26</span></div><div class="mb" id="mb2" style="top:285.5px"><img class="bo" src="assets/db2_off.webp" alt=""><img class="bs" src="assets/db2_on.webp" alt=""><span class="num">11.19</span></div><div class="mb" id="mb3" style="top:385.5px"><img class="bo" src="assets/db3_off.webp" alt=""><img class="bs" src="assets/db3_on.webp" alt=""><span class="num">11.29</span></div>
           <div class="dt" id="mDt"><div id="mRun"></div><div class="ttl" id="mTitle"></div><div id="mWhen"></div><div id="mWhere"></div><div id="mState"></div><div class="chips" id="mChips"></div><div id="mBtn"></div></div>
-          <div class="sclip" id="cM" style="left:225px;top:229px"><video src="assets/dande.mp4" muted playsinline preload="metadata"></video><div class="pbtn"></div><div class="cap">0:08</div></div></div>
+          <div class="sclip" id="cM" style="left:225px;top:229px"><div class="pbtn"></div><div class="cap">0:08</div></div></div>
         <div class="scr" id="m2"><img class="bg" src="assets/m_run_blank.webp" alt="">
           <div class="dt" id="rDt"><div id="rHdr"></div><div class="ttl" id="rTitle"></div><div id="rWhen"></div><div id="rWhere"></div><div id="rState"></div><div class="chips" id="rChips"></div><div id="rMemo"></div></div>
           <div class="sclip" id="cR" style="left:562px;top:128px"><video src="assets/dande.mp4" muted playsinline preload="metadata"></video><div class="pbtn"></div><div class="cap">0:08</div></div></div>
@@ -550,7 +555,8 @@ function setTab(k, card) {
   $('s3').classList.toggle('on', k === 3);
   for (let j = 0; j < 4; j++) $('m' + j).classList.toggle('on', k === 4 + j);
   $('mCard').classList.toggle('off', !card);
-  ['cM', 'cR', 'cD', 'cX'].forEach(id => { const c = $(id), v = c.querySelector('video'); v.pause(); try { v.currentTime = +c.dataset.t0 || 0; } catch (e) {} c.classList.remove('playing'); });
+  ['cM', 'cR', 'cD', 'cX'].forEach(id => { const c = $(id); c.querySelectorAll('video').forEach(v => { v.pause(); try { v.currentTime = +(v.dataset.t0 ?? c.dataset.t0) || 0; } catch (e) {} }); c.classList.remove('playing'); });
+  if (k >= 4 && k <= 7) MV.forEach(v => { v.preload = 'auto'; });      // 시나리오 2에 들어오면 네 날의 영상을 미리 받아 둔다
   setHots(k === 4 && card ? 4.5 : k);
   $('clip').classList.remove('on'); $('vc').pause();
   if (k <= 1) setHome(k === 1);
@@ -565,24 +571,30 @@ const MD = [
 ];
 const WHERE = '2.6km 지점 | 망원 한강공원, 언덕 끝 돌담';
 let mD = 0, mdTimer = 0;
-function fillMD() {
+const ZOOM = 'object-position:86% 55%;transform:scale(2.1);transform-origin:86% 55%';
+const MV = MD.map(d => { const v = document.createElement('video'); v.src = 'assets/' + d.v; v.muted = true; v.playsInline = true; v.preload = 'metadata'; if (d.zoom) { v.style.cssText = ZOOM; v.dataset.t0 = '0.9'; } $('cM').prepend(v); return v; });
+function fillMD(fade) {
   const d = MD[mD], chips = d.chips.map(c => '<span>' + c + '</span>').join('');
   $('mRun').textContent = d.run; $('mTitle').textContent = d.title; $('mWhen').textContent = d.date + '  ' + d.time; $('mWhere').textContent = WHERE; $('mState').textContent = d.state; $('mChips').innerHTML = chips; $('mBtn').textContent = d.btn;
   $('rHdr').textContent = d.hdr; $('rTitle').textContent = d.title; $('rWhen').textContent = d.time; $('rWhere').textContent = WHERE; $('rState').textContent = d.state; $('rChips').innerHTML = chips; $('rMemo').textContent = d.memo;
-  ['cM', 'cR'].forEach(id => { const c = $(id), v = c.querySelector('video');
-    if (!v.src.endsWith('/' + d.v)) v.src = 'assets/' + d.v;
-    v.style.cssText = d.zoom ? 'object-position:86% 55%;transform:scale(2.1);transform-origin:86% 55%' : '';
-    if (d.zoom) { c.dataset.t0 = '0.9'; c.dataset.rate = '0.5'; c.dataset.dur = '3000'; } else { delete c.dataset.t0; delete c.dataset.rate; delete c.dataset.dur; }
-    v.pause(); c.classList.remove('playing'); try { v.currentTime = +c.dataset.t0 || 0; } catch (e) {} });
+  const setData = c => { if (d.zoom) { c.dataset.t0 = '0.9'; c.dataset.rate = '0.5'; c.dataset.dur = '3000'; } else { delete c.dataset.t0; delete c.dataset.rate; delete c.dataset.dur; } };
+  const cm = $('cM'); setData(cm); cm.classList.remove('playing');
+  MV.forEach((v, i) => { v.pause(); if (i !== mD && v.classList.contains('on') && fade) { v.classList.add('was'); setTimeout(() => v.classList.remove('was'), 520); } v.classList.toggle('on', i === mD); if (i === mD) { try { v.currentTime = +v.dataset.t0 || 0; } catch (e) {} } });
+  const cr = $('cR'), rv = cr.querySelector('video'); setData(cr);
+  if (!rv.src.endsWith('/' + d.v)) rv.src = 'assets/' + d.v;
+  rv.style.cssText = d.zoom ? ZOOM : '';
+  rv.pause(); cr.classList.remove('playing'); try { rv.currentTime = +cr.dataset.t0 || 0; } catch (e) {}
   for (let i = 0; i < 4; i++) $('mb' + i).classList.toggle('sel', i === mD);
 }
 /* 날짜를 바꾼다. fade면 내용이 잠깐 옅어졌다가 바뀐다 (모달 안에서 왼쪽 구슬을 눌렀을 때) */
 function setMD(i, fade) {
-  clearTimeout(mdTimer); mD = i;
-  if (!fade) { $('mDt').classList.remove('sw'); fillMD(); return; }
-  $('mDt').classList.add('sw'); $('cM').style.opacity = 0;
-  for (let k = 0; k < 4; k++) $('mb' + k).classList.toggle('sel', k === mD);
-  mdTimer = setTimeout(() => { fillMD(); $('mDt').classList.remove('sw'); $('cM').style.opacity = 1; }, 220);
+  clearTimeout(mdTimer); mD = i; const dt = $('mDt');
+  dt.classList.remove('sw'); document.querySelectorAll('.mdGhost').forEach(g => g.remove());
+  if (!fade) { fillMD(); return; }
+  const ghost = dt.cloneNode(true); ghost.id = ''; ghost.classList.add('mdGhost'); dt.after(ghost);      // 이전 글은 그 자리에서 옅어지고, 새 글이 겹쳐서 떠오른다
+  fillMD(true);
+  ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease', fill: 'forwards' }).onfinish = () => ghost.remove();
+  dt.animate([{ opacity: 0 }, { opacity: 0, offset: .3 }, { opacity: 1 }], { duration: 520, easing: 'ease' });
 }
 /* 오늘 러닝 타임라인의 사진 구슬 네 개. 데이지는 Figma 화면 내용 그대로, 나머지 셋은 사진만 Figma 구슬의 원본이고 글은 자리 채움용 예시 */
 const TM = [
@@ -763,7 +775,7 @@ function playClip() {
   later(() => { v.pause(); $('clip').classList.remove('on'); }, 3000);
 }
 function playS(id) {
-  const c = $(id), v = c.querySelector('video'), t0 = +c.dataset.t0 || 0;
+  const c = $(id), v = c.querySelector('video.on') || c.querySelector('video'), t0 = +c.dataset.t0 || 0;
   if (c.classList.contains('photo')) return;
   const done = () => { v.pause(); c.classList.remove('playing'); v.currentTime = t0; };
   c.classList.add('playing'); v.currentTime = t0; v.playbackRate = +c.dataset.rate || 0.87; v.play().catch(() => {});
