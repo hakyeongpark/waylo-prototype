@@ -427,7 +427,7 @@
         <div class="scr" id="m3"><img class="bg" src="assets/m_list2.webp" alt=""><div class="pt">My Running</div><div class="vtc" style="top:54px;height:84px"></div></div>
         <div class="scr" id="s2b"><img class="bg" src="assets/t_1015.webp" alt=""><div class="tx" id="oTitle">민들레가 막 피던 날</div><img class="tlS" src="assets/tl_1015.webp" alt=""><img class="tsAll sel" src="assets/ts_all.webp" alt=""></div>
         <div class="scr x-time" id="x">
-          <div id="xA"><img class="full" src="assets/a_elem2.webp" alt=""><img class="full" id="xTime" src="assets/a_time2.webp" alt=""><div class="pt">Archive</div><div id="xDate" style="position:absolute"><div class="in"><b id="xDateL">9월</b><i id="xDateN">41개</i></div></div><div id="xMenu" style="position:absolute"></div></div>
+          <div id="xA"><img class="full" src="assets/a_elem2.webp" alt=""><img class="full" id="xTime" src="assets/a_time2.webp" alt=""><div class="pt">Archive</div><div id="xDate" style="position:absolute"><div class="in"><b id="xDateL">11월</b><i id="xDateN">49개</i></div></div><div id="xMenu" style="position:absolute"></div></div>
           <div id="xPeekBg"><img class="full" src="assets/a_blank.webp" alt=""><div class="pt">Archive</div><img class="pk" src="assets/pk0.webp" style="left:-158.4px;top:247.6px;width:338.7px" alt=""><img class="pk" src="assets/pk1.webp" style="left:13.6px;top:247.6px;width:338.7px" alt=""><img class="pk" src="assets/pk2.webp" style="left:160.6px;top:222.6px;width:388.9px" alt=""><img class="pk" src="assets/pk3.webp" style="left:651.5px;top:229.5px;width:375.0px" alt=""><img class="pk" src="assets/pk4.webp" style="left:836.0px;top:242.0px;width:350.0px" alt=""><img class="pk" src="assets/pk5.webp" style="left:981.1px;top:215.1px;width:403.8px" alt=""></div><img class="full" id="xPeekTx" src="assets/a_peek_tx.png" alt="">
           <img id="xOrb" src="assets/a_orb.webp" alt=""><div id="xCta">자세히 보기</div>
           <div id="xOpen"><img class="full" style="position:absolute" src="assets/t_open2.webp" alt=""><img class="cov" src="assets/t_detail4.webp" alt=""><img class="tlS pick" src="assets/tl_strip2.webp" alt=""><img class="tsAll" src="assets/ts_all.webp" alt=""><img class="ts sel" src="assets/ts3.webp" style="left:796.8px" alt="">
@@ -725,10 +725,10 @@ function setTM(i, fade) {
 }
 const XS = { 8: 'x-time', 9: 'x-elem', 10: 'x-peek', 11: 'x-open', 12: 'x-list', 13: 'x-det', 14: 'x-det', 15: 'x-sent' };
 function setX(k) { $('xMenu').classList.remove('open'); const x = $('x'), g = k === 14 || (k === 15 && x.classList.contains('x-g')); x.className = 'scr on ' + XS[k] + (g ? ' x-g' : ''); }
-/* 아카이브 날짜 드롭다운. 기본값은 Figma 화면 그대로 9월 41개. 전체와 다른 달은 보이기만 하고 눌리지 않는다 */
+/* 아카이브 날짜 드롭다운. 기본값은 11월 49개. 전체와 다른 달은 보이기만 하고 눌리지 않는다 */
 /* 나의 지도에도 같은 목록을 둔다. 여기는 전체가 기본값 */
-[['xMenu', 'xDate', '9월'], ['mMenu', 'mDate', '전체']].forEach(([menu, pill, cur]) => {
-  [['전체', 111], ['9월', 41], ['10월', 36], ['11월', 34]].forEach(([l, n]) => { const r = document.createElement('div'); r.innerHTML = '<b>' + l + '</b><i>· ' + n + '개</i>'; const on = l === cur; r.classList.toggle('sel', on); r.classList.toggle('dis', !on);
+[['xMenu', 'xDate', '11월'], ['mMenu', 'mDate', '전체']].forEach(([menu, pill, cur]) => {
+  [['전체', 111], ['9월', 28], ['10월', 34], ['11월', 49]].forEach(([l, n]) => { const r = document.createElement('div'); r.innerHTML = '<b>' + l + '</b><i>· ' + n + '개</i>'; const on = l === cur; r.classList.toggle('sel', on); r.classList.toggle('dis', !on);
     r.onclick = e => { e.stopPropagation(); if (on) $(menu).classList.remove('open'); }; $(menu).appendChild(r); });
   $(pill).onclick = e => { e.stopPropagation(); $(menu).classList.toggle('open'); };
   document.addEventListener('click', () => $(menu).classList.remove('open')); });
