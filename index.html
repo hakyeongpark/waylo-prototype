@@ -293,7 +293,7 @@
         <div id="hLine" class="abs"></div><div id="hProg" class="abs"></div>
         <div id="hBpm" class="abs"><span id="hBpmN" class="num">96</span><span id="hState">bpm</span></div>
         <div id="counter" class="abs">
-          <img id="o1" class="hid" src="assets/e_sky.webp" alt=""><img id="o2" class="hid" src="assets/e_dande.webp" alt=""><img id="o3" class="hid" src="assets/e_field.webp" alt=""><img id="o4" class="hid" src="assets/e_flower.webp" alt=""><img id="o5" class="hid" src="assets/e_dog.webp" alt=""><img id="o6" class="hid" src="assets/e_sunset.webp" alt=""><img id="o7" class="hid" src="assets/e_forest.webp" alt="">
+          <img id="o1" class="hid" src="assets/e_sky.webp" alt=""><img id="o2" class="hid" src="assets/e_dande.webp" alt=""><img id="o3" class="hid" src="assets/e_field.webp" alt=""><img id="o4" class="hid" src="assets/e_dog.webp" alt=""><img id="o5" class="hid" src="assets/e_sunset.webp" alt=""><img id="o6" class="hid" src="assets/e_forest.webp" alt=""><img id="o7" class="hid" src="assets/e_flower.webp" alt="">
           <div id="cNum" class="num sh">0</div>
         </div>
       </div>
@@ -444,16 +444,16 @@ const CARDS = [
   ['200m 앞 언덕 끝 돌담이에요', '지난번 들꽃을 담은 자리예요'],
   ['10월 15일에 여기서 민들레를 담았어요', '오늘은 무엇이 피어 있을까요?'],
   ['바라보는 장면을 담고 있어요', '그대로 달리면 돼요'],
-  ['꽃 · 오늘 4번째 구슬', '바위 틈에 핀 데이지를 담았어요'],
+  ['꽃 · 오늘 7번째 구슬', '바위 틈에 핀 데이지를 담았어요'],
   [null, '서연님, 태블릿에서 오늘의 구슬을 다시 볼 수 있어요'],
 ];
 /* 각 단계의 "끝 상태". 뒤로 가면 이 상태를 그대로 보여 준다. */
 const S = [
   { name: '글라스 · 출발 전',            v: 0, t: 0,    dist: 0,   sec: 0,    bpm: 96,  st: '여유', n: 0, card: 1 },
   { name: '글라스 · 달리는 중',          v: 0, t: 'end', dist: 0.0, sec: 7,    bpm: 104, st: '여유', n: 0 },
-  { name: '글라스 · 발견 안내 (200m 앞)', v: 1, t: 'end', dist: 2.4, sec: 1480, bpm: 150, st: '부담', n: 3, card: 2, spot: 1 },
-  { name: '글라스 · 같은 자리의 기억 (톡톡을 기다림)', v: 2, t: 0.3, dist: 2.6, sec: 1487, bpm: 152, st: '부담', n: 3, light: 1, wait: 1 },
-  { name: '글라스 · 밴드 톡톡 → 구슬로 담김', v: 2, t: 'end', dist: 2.6, sec: 1494, bpm: 148, st: '회복', n: 4, card: 5 },
+  { name: '글라스 · 발견 안내 (200m 앞)', v: 1, t: 'end', dist: 2.4, sec: 1480, bpm: 150, st: '부담', n: 6, card: 2, spot: 1 },
+  { name: '글라스 · 같은 자리의 기억 (톡톡을 기다림)', v: 2, t: 0.3, dist: 2.6, sec: 1487, bpm: 152, st: '부담', n: 6, light: 1, wait: 1 },
+  { name: '글라스 · 밴드 톡톡 → 구슬로 담김', v: 2, t: 'end', dist: 2.6, sec: 1494, bpm: 148, st: '회복', n: 7, card: 5 },
   { name: '글라스 · 러닝 끝',            v: 2, t: 'end', blur: 1, end: 1, card: 6, hud: 0 },
   { name: '태블릿 · 오늘의 러닝 도착',     tab: 0 },
   { name: '태블릿 · 홈',                 tab: 1 },
@@ -690,9 +690,9 @@ const HOLD = 0.3;            // 톡톡이 없으면 데이지가 지나가기 �
 const FWD = {
   1() { busy = true; setCard(0); tog('route', 0);
         runCut(0, S[0], S[1], { stAt: 2 }, () => go(2, true)); },
-  2() { busy = true; setCount(2, true);
+  2() { busy = true; setCount(6);
         runCut(1, { dist: 2.4, sec: 1473, bpm: 146, st: '몰입' }, S[2], { stAt: .6, ui: [[.5, () => { spotM(200); tog('spot', 1); tog('spotLabel', 1); setCard(2); }], [.82, () => spotM(150)]] }, () => go(3, true)); },
-  3() { busy = true; setCount(3, true);
+  3() { busy = true; setCount(6);
         const mid = { dist: 2.6, sec: 1487, bpm: 152, st: '부담' };
         runCut(3, S[2], mid, { stAt: 0, ui: [[.2, () => spotM(100)], [.42, () => spotM(50)], [.6, () => {            // 돌담이 가까워졌을 때 지난 구슬과 말이 바뀐다
           tog('spot', 0); tog('spotLabel', 0); tog('light', 1); setCard(3); }]] }, () => {
@@ -715,14 +715,12 @@ const FWD = {
           $('bead').classList.add('show'); setCard(5); setHud(2.6, 1492, 148, '회복');
         }, 2300);
         later(() => { $('bead').classList.add('fly'); tog('light', 0); }, 4900);
-        later(() => { setCount(4, true); busy = false; update(); }, 5300);     // 위에서 뿅 나타난다
+        later(() => { setCount(7, true); busy = false; update(); }, 5300);     // 위에서 뿅 나타난다
         later(() => setCard(0), 5900);
-        later(() => tog('hud', 0), 6000);                         // 화면 정보가 잠깐 사라졌다가, 시간이 흐른 뒤의 장면에서 구슬 7개가 이미 쌓인 채로 다시 나타난다
         later(() => {                                             // 조금 더 달린 다음 러닝이 끝난다
           if (!V[4].duration) { go(5, true); return; }          // cut_after.mp4가 아직 없으면 바로 끝 화면
-          setCount(7); tog('hud', 1);
           runCut(4, { dist: 5.1, sec: 2872, bpm: 141, st: '회복' }, { dist: 5.2, sec: 2882, bpm: 136, st: '여유' }, { stAt: .7, slow: 2.4 }, () => go(5, true));
-        }, 7000); },
+        }, 6400); },
   15() { busy = true; $('glass').classList.add('off'); $('tabletWrap').classList.remove('off');      // 그날의 러닝이 목록의 10월 15일 카드로 접혀 들어간다
         $('m2').classList.add('shrink'); setTab(7);
         later(() => { $('m2').classList.remove('shrink'); busy = false; update(); }, 750); },
