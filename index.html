@@ -41,12 +41,14 @@
   #light { right: 0; top: 0; width: 360px; height: 1080px; background: linear-gradient(to right, rgba(240,245,84,0), rgba(240,245,84,.45)); transition: opacity .8s ease; }
   .sh { text-shadow: 0 2px 10px rgba(0,0,0,.45); }
   #hud { inset: 0; }
-  #hRoute { left: 56px; top: 54px; font-size: 24px; font-weight: 500; line-height: 32px; letter-spacing: -0.015em; }
-  #hDist { left: 56px; top: 85px; font-size: 20px; font-weight: 500; line-height: 27px; letter-spacing: -0.015em; color: rgba(255,255,255,.8); font-variant-numeric: tabular-nums; }
-  #hLine { left: 56px; top: 122px; width: 132px; height: 2px; background: rgba(255,255,255,.4); box-shadow: 0 2px 10px rgba(0,0,0,.45); }
-  #hProg { left: 56px; top: 121.5px; width: 0; height: 3px; background: var(--lemon); border-radius: 2px; }
-  #hBpm { left: 56px; top: 168px; font-size: 64px; line-height: 67px; font-variant-numeric: tabular-nums; }
-  #hState { left: 60px; top: 246px; font-size: 20px; font-weight: 500; line-height: 27px; color: rgba(255,255,255,.85); }
+  #hRoute { left: 56px; top: 54px; display: flex; align-items: center; gap: 8px; font-size: 24px; font-weight: 500; line-height: 32px; letter-spacing: -0.015em; }
+  #hRoute svg { width: 13px; height: 20px; flex: none; filter: drop-shadow(0 2px 5px rgba(0,0,0,.45)); }
+  #hDist { left: 56px; top: 94px; font-size: 20px; font-weight: 500; line-height: 27px; letter-spacing: -0.015em; color: rgba(255,255,255,.8); font-variant-numeric: tabular-nums; }
+  #hLine { left: 55px; top: 141px; width: 134px; height: 2px; border-radius: 1px; background: rgba(255,255,255,.4); box-shadow: 0 2px 10px rgba(0,0,0,.45); }
+  #hProg { display: none; }
+  #hBpm { left: 56px; top: 163px; display: flex; align-items: baseline; gap: 10px; white-space: nowrap; text-shadow: 0 2px 12px rgba(0,0,0,.35); }
+  #hBpmN { font-size: 64px; line-height: 80px; letter-spacing: -0.06em; font-variant-numeric: tabular-nums; }
+  #hState { font-size: 20px; font-weight: 500; line-height: 27px; letter-spacing: -0.015em; color: rgba(255,255,255,.85); }
   #counter { right: 56px; top: 48px; height: 84px; display: flex; align-items: center; padding: 0 28px 0 22px; }
   #counter img { width: 96px; height: 96px; margin: -22px -32px -22px -20px; }
   #counter img.hid { display: none; }
@@ -59,28 +61,28 @@
   #card .l2 { margin-top: 4px; font-size: 32px; font-weight: 600; line-height: 43px; letter-spacing: -0.015em; text-shadow: 0 2px 12px rgba(0,0,0,.35); }
   #card.low { translate: 0 54px; }
   #card.rising { transition: opacity 1.5s ease, translate 1.8s cubic-bezier(.2,.7,.2,1); }
-  #card.single { top: 946px; height: 64px; padding: 0 36px; border-radius: 999px; }
+  #card.single { top: 941px; height: 79px; padding: 0 59px; border-radius: 999px; }
   #card.single .l1 { display: none; }
-  #card.single .l2 { margin-top: 16px; font-size: 22px; line-height: 32px; font-weight: 500; }
-  #aiorb { left: 894px; top: 917px; width: 157px; height: 157px; }
-  #aiorb { animation: orbTurn 9s linear infinite; transition: opacity .9s ease, scale 1.1s cubic-bezier(.2,.7,.2,1), filter .9s ease; }
+  #card.single .l2 { margin-top: 22px; font-size: 24px; line-height: 32px; font-weight: 500; }
+  #aiorb { left: 902px; top: 938px; width: 117px; height: 117px; }
+  #aiorb { transition: opacity .9s ease, scale 1.1s cubic-bezier(.2,.7,.2,1), filter .9s ease; }
   #aiorb.off { scale: .1; filter: blur(16px); }
-  #aiorb.talk { animation: orbTurn 9s linear infinite, orbBreath 2.6s ease-in-out infinite; }
+  #aiorb.talk { animation: orbBreath 2.6s ease-in-out infinite; }
   @keyframes orbTurn { to { rotate: 360deg; } }
   @keyframes orbBreath { 0%,100% { scale: 1; } 50% { scale: 1.12; } }
-  #spot { left: 1040px; top: 380px; width: 120px; height: 120px; border: 2px solid rgba(255,255,255,.9); border-radius: 50%; }
-  #spot::after { content: ""; position: absolute; left: 48px; top: 48px; width: 20px; height: 20px; border-radius: 50%; background: var(--lemon); box-shadow: 0 0 20px rgba(239,246,83,.9); animation: pulse 1.6s ease-in-out infinite; }
+  #spot { left: 1040px; top: 380px; width: 120px; height: 120px; border: 2px solid rgba(255,255,255,.9); border-radius: 50%; box-shadow: 0 0 4px rgba(255,255,255,.5); }
+  #spot::after { content: ""; position: absolute; left: 48px; top: 48px; width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #FCFFB1, #EFF653); box-shadow: 0 0 20px rgba(240,245,84,.9); animation: pulse 1.6s ease-in-out infinite; }
   #spotLabel, #pastLabel { font-size: 24px; font-weight: 500; line-height: 32px; transform: translateX(-50%); }
-  #spotLabel { left: 1100px; top: 531px; }
+  #spotLabel { left: 1100px; top: 508px; }
   #past { left: 994px; top: 334px; width: 212px; height: 212px; }
   #pastLabel { left: 1100px; top: 531px; }
-  #ring1 { left: 1620px; top: 570px; width: 360px; height: 360px; border-radius: 50%; border: 3px solid rgba(255,255,255,.95); transform: translate(-50%,-50%); opacity: 0; scale: .8; transition: opacity .35s ease, scale .45s cubic-bezier(.5,0,.3,1); }
-  #ring1.show { opacity: 1; scale: 1; transition: opacity .6s ease, scale .8s cubic-bezier(.2,1.3,.4,1); }
-  #ring2 { left: 1416px; top: 366px; width: 408px; height: 408px; opacity: 0; scale: .8; transition: opacity .35s ease, scale .45s cubic-bezier(.5,0,.3,1); }
+  #ring1 { left: 1620px; top: 570px; width: 360px; height: 360px; border-radius: 50%; border: 3px solid rgba(255,255,255,.95); background: rgba(255,255,255,.02); box-shadow: inset 0 0 20px 10px rgba(255,255,255,.99); transform: translate(-50%,-50%); opacity: 0; scale: .8; transition: opacity .35s ease, scale .45s cubic-bezier(.5,0,.3,1); }
+  #ring1.show { opacity: .7; scale: 1; transition: opacity .6s ease, scale .8s cubic-bezier(.2,1.3,.4,1); }
+  #ring2 { left: 1420px; top: 370px; width: 400px; height: 400px; opacity: 0; scale: .8; transition: opacity .35s ease, scale .45s cubic-bezier(.5,0,.3,1); }
   #ring2.show { opacity: 1; scale: 1; transition: opacity .2s ease; }
-  #ring2 circle { stroke-dashoffset: 100; transition: stroke-dashoffset 0s .5s; }
-  #ring2.show circle { stroke-dashoffset: 0; transition: stroke-dashoffset 1.5s cubic-bezier(.45,0,.2,1); }
-  #bead { left: 1490px; top: 410px; width: 380px; height: 380px; opacity: 0; }
+  #ring2 path { stroke-dashoffset: 100; transition: stroke-dashoffset 0s .5s; }
+  #ring2.show path { stroke-dashoffset: 0; transition: stroke-dashoffset 1.5s cubic-bezier(.45,0,.2,1); }
+  #bead { left: 1452px; top: 408px; width: 456px; height: 456px; transform-origin: 50% 42.1%; opacity: 0; }
   #bead.show { animation: beadIn 1s ease-out both; }                        /* 원이 오므라들며 쫀득하게 맺힌다 */
   #bead.fly { animation: beadOut .46s ease-in both; }                       /* 물방울처럼 뿅 사라진다 */
   @keyframes beadIn { 0% { opacity: 0; transform: scale(.5); } 34% { opacity: 1; transform: scale(1.1, 1.05); } 54% { transform: scale(.95, .99); } 74% { transform: scale(1.03, 1.01); } 100% { opacity: 1; transform: scale(1); } }
@@ -276,11 +278,10 @@
       <div id="flash" class="abs"></div>
 
       <div id="hud" class="abs fade">
-        <div id="hRoute" class="abs sh">망원 강변길</div>
-        <div id="hDist" class="abs sh">0.0 / 5.2km · 0:00</div>
+        <div id="hRoute" class="abs sh"><svg viewBox="0 0 13 20"><path fill="#CACBD0" fill-rule="evenodd" d="M6.5 0C2.91 0 -.005 3.022 0 6.75.008 11.99 4.093 20 6.5 20S13 11.704 13 6.75C13 3.022 10.09 0 6.5 0Zm.011 10.139c-1.774 0-3.212-1.493-3.212-3.335s1.438-3.335 3.212-3.335 3.212 1.493 3.212 3.335-1.438 3.335-3.212 3.335Z"/></svg>망원 강변길</div>
+        <div id="hDist" class="abs sh">0.0km · 0:00</div>
         <div id="hLine" class="abs"></div><div id="hProg" class="abs"></div>
-        <div id="hBpm" class="abs num sh">96</div>
-        <div id="hState" class="abs sh">bpm · 여유</div>
+        <div id="hBpm" class="abs"><span id="hBpmN" class="num">96</span><span id="hState">bpm</span></div>
         <div id="counter" class="abs">
           <img id="o1" class="hid" src="assets/e_sky.webp" alt=""><img id="o2" class="hid" src="assets/e_dande.webp" alt=""><img id="o3" class="hid" src="assets/e_field.webp" alt=""><img id="o4" class="hid" src="assets/e_flower.webp" alt=""><img id="o5" class="hid" src="assets/e_dog.webp" alt=""><img id="o6" class="hid" src="assets/e_sunset.webp" alt=""><img id="o7" class="hid" src="assets/e_forest.webp" alt="">
           <div id="cNum" class="num sh">0</div>
@@ -291,8 +292,8 @@
       <div id="spot" class="abs fade off"></div><div id="spotLabel" class="abs sh fade off">200m</div>
       <img id="past" class="abs fade off" src="assets/past.webp" alt=""><div id="pastLabel" class="abs sh fade off">10.15</div>
       <div id="ring1" class="abs"></div>
-      <svg id="ring2" class="abs" viewBox="0 0 408 408"><circle cx="204" cy="204" r="200" fill="none" stroke="#EFF653" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="100" transform="rotate(-90 204 204)"/></svg>
-      <img id="bead" class="abs" src="assets/bead.webp" alt="">
+      <svg id="ring2" class="abs" viewBox="0 0 400 400"><defs><linearGradient id="ring2g" gradientUnits="userSpaceOnUse" x1="262" y1="0" x2="138" y2="400"><stop offset="0" stop-color="#EFF653"/><stop offset="1" stop-color="#C2E4FC"/></linearGradient></defs><path d="M200 2A198 198 0 1 1 199.99 2" fill="none" stroke="url(#ring2g)" stroke-width="4" pathLength="100" stroke-dasharray="100"/></svg>
+      <img id="bead" class="abs" src="assets/bead2.webp" alt="">
 
       <div id="end" class="abs fade off">
         <div id="eDate" class="abs num">11.29</div>
@@ -308,7 +309,7 @@
       </div>
 
       <div id="card" class="abs"><div class="l1"></div><div class="l2"></div></div>
-      <img id="aiorb" class="abs fade" src="assets/aiorb.png" alt="">
+      <img id="aiorb" class="abs fade" src="assets/aiorb5.png" alt="">
       <div id="tapMark" class="abs">손목 밴드 · 톡톡</div>
     </div>
 
@@ -430,8 +431,8 @@ const $ = id => document.getElementById(id);
 const V = [$('v0'), $('v1'), $('v2'), $('v3'), $('v4')];   // v4 = 구슬을 담은 뒤 조금 더 달리는 컷 (파일이 없으면 건너뛴다)   // v3 = 돌담으로 다가가는 사이 컷
 const CARDS = [
   null,
-  ['오늘은 망원 강변길로 가요 · 5.2km', '2.6km 언덕 끝에 들꽃이 남아 있어요'],
-  ['곧 언덕 끝 돌담이에요', '지난번 들꽃을 담은 자리예요'],
+  ['오늘은 망원 강변길로 가요', '2.6km 언덕 끝에 들꽃이 남아 있어요'],
+  ['200m 앞 언덕 끝 돌담이에요', '지난번 들꽃을 담은 자리예요'],
   ['10월 15일에 여기서 민들레를 담았어요', '오늘은 무엇이 피어 있을까요?'],
   ['바라보는 장면을 담고 있어요', '그대로 달리면 돼요'],
   ['꽃 · 오늘 4번째 구슬', '바위 틈에 핀 데이지를 담았어요'],
@@ -439,7 +440,7 @@ const CARDS = [
 ];
 /* 각 단계의 "끝 상태". 뒤로 가면 이 상태를 그대로 보여 준다. */
 const S = [
-  { name: '글라스 · 출발 전',            v: 0, t: 0,    dist: 0,   sec: 0,    bpm: 96,  st: '여유', n: 0, card: 1, route: 1 },
+  { name: '글라스 · 출발 전',            v: 0, t: 0,    dist: 0,   sec: 0,    bpm: 96,  st: '여유', n: 0, card: 1 },
   { name: '글라스 · 달리는 중',          v: 0, t: 'end', dist: 0.0, sec: 7,    bpm: 104, st: '여유', n: 0 },
   { name: '글라스 · 발견 안내 (200m 앞)', v: 1, t: 'end', dist: 2.4, sec: 1480, bpm: 150, st: '부담', n: 3, card: 2, spot: 1 },
   { name: '글라스 · 같은 자리의 기억 (톡톡을 기다림)', v: 2, t: 0.3, dist: 2.6, sec: 1487, bpm: 152, st: '부담', n: 3, light: 1, wait: 1 },
@@ -475,10 +476,8 @@ const fmt = s => { s = Math.round(s); return Math.floor(s/60) + ':' + String(s%6
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 function stopAll() { timers.forEach(clearTimeout); timers = []; cancelAnimationFrame(raf); V.forEach(v => v.pause()); $('vc').pause(); busy = false; }
 function setHud(dist, sec, bpm, st) {
-  $('hDist').textContent = dist.toFixed(1) + ' / 5.2km · ' + fmt(sec);
-  $('hProg').style.width = (132 * dist / 5.2) + 'px';
-  $('hBpm').textContent = Math.round(bpm);
-  $('hState').textContent = 'bpm · ' + st;
+  $('hDist').textContent = dist.toFixed(1) + 'km · ' + fmt(sec);
+  $('hBpmN').textContent = Math.round(bpm);
 }
 function setCount(n, pop) {
   let k = 0;
@@ -509,7 +508,9 @@ function setCard(i) {
     cardTimer = setTimeout(() => { c.classList.add('rising'); put(); requestAnimationFrame(() => c.classList.remove('low')); }, 400); return; }   // 끝 화면은 카드만
   const wasUp = !orb.classList.contains('off');
   orb.classList.remove('off');
-  cardTimer = setTimeout(() => { put(); orb.classList.add('talk'); }, wasUp ? 600 : 900);
+  const src = 'assets/' + (i === 5 ? 'aiorb5_done.png' : 'aiorb5.png');      // 구슬로 담기면 오브가 반짝임 모양으로 바뀐다
+  if (!wasUp) orb.src = src;
+  cardTimer = setTimeout(() => { orb.src = src; put(); orb.classList.add('talk'); }, wasUp ? 600 : 900);
 }
 function showVideo(i) { V.forEach((v, k) => v.classList.toggle('on', k === i)); }
 function seek(v, t) { try { v.currentTime = t === 'end' ? Math.max(0, (v.duration || 5.04) - 0.05) : t; } catch (e) {} }
